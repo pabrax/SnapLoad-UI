@@ -2,7 +2,7 @@
  * Browser-side client of the library proxy routes (app/api/library/**). The fetch implementation is
  * injectable so it can be unit tested with `node --test`.
  */
-import type { LibraryListResponse, LibraryTrack } from "@/src/types/api"
+import type { DuplicateGroupsResponse, LibraryListResponse, LibraryTrack } from "@/src/types/api"
 
 export type ClientResult<T> = { ok: true; data: T } | { ok: false; error: string; retryable: boolean }
 
@@ -46,6 +46,10 @@ export function listTracks(params: ListParams = {}, fetchImpl: FetchLike = fetch
   if (params.q && params.q.trim()) query.set("q", params.q.trim())
   const suffix = query.toString()
   return request(fetchImpl, `/api/library${suffix ? `?${suffix}` : ""}`, undefined, (res) => res.json())
+}
+
+export function listDuplicates(fetchImpl: FetchLike = fetch): Promise<ClientResult<DuplicateGroupsResponse>> {
+  return request(fetchImpl, "/api/library/duplicates", undefined, (res) => res.json())
 }
 
 export function setKept(id: string, kept: boolean, fetchImpl: FetchLike = fetch): Promise<ClientResult<LibraryTrack>> {

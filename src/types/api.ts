@@ -104,6 +104,18 @@ export interface LibraryTrack {
   has_cover: boolean
   // protected from the automatic cleanup
   kept: boolean
+  // measured audio quality (absent on older API versions)
+  codec?: string | null
+  bitrate_kbps?: number | null
+  sample_rate?: number | null
+  // honest note, e.g. "Lossless container from a lossy source"
+  quality_note?: string | null
+  replaygain_db?: number | null
+}
+
+// GET /library/duplicates: groups of tracks that look like the same song (informational, nothing is deleted)
+export interface DuplicateGroupsResponse {
+  groups: LibraryTrack[][]
 }
 
 export interface LibraryListResponse {

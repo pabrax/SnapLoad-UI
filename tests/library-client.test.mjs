@@ -1,7 +1,7 @@
 // Library API client with an injected fetch (Node runs the .ts directly).
 import test from "node:test"
 import assert from "node:assert/strict"
-import { listTracks, setKept, removeTrack, streamUrl, coverUrl } from "../src/lib/library-client.ts"
+import { listTracks, listDuplicates, setKept, removeTrack, streamUrl, coverUrl } from "../src/lib/library-client.ts"
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
 const recorder = (response) => {
@@ -74,4 +74,23 @@ test("removeTrack succeeds on 204 and reports errors otherwise", async () => {
 
   const missing = await removeTrack("0123456789abcdef", recorder(json(404, { error: "Track not found" })).fetchImpl)
   assert.deepEqual(missing, { ok: false, error: "Track not found", retryable: false })
+})
+
+test("listDuplicates calls the proxy and returns the groups", async () => {
+  const body = { groups: [[{ id: "a" }, { id: "b" }]] }
+  const { calls, fetchImpl } = recorder(json(200, body))
+
+  const result = await listDuplicates(fetchImpl)
+
+  assert.deepEqual(result, { ok: true, data: body })
+  assert.equal(calls[0].url, "/api/library/duplicates")
+})
+
+test("listDuplicates reports offline and server errors without throwing", async () => {
+  const offline = await listDuplicates(async () => { throw new Error("down") })
+  assert.equal(offline.ok, false)
+  assert.equal(offline.retryable, true)
+
+  const broken = await listDuplicates(recorder(json(500, { error: "boom" })).fetchImpl)
+  assert.deepEqual(broken, { ok: false, error: "boom", retryable: true })
 })

@@ -12,6 +12,10 @@ export interface TrackRow {
   kept: boolean
   // single-line accessible name: "Title – Artist" (artist omitted when unknown)
   label: string
+  // "MP3 · 320 kbps", "FLAC"; null when the codec and format are unknown
+  quality: string | null
+  // honest note from the API about the real quality, shown as a tooltip
+  qualityNote: string | null
 }
 
 const UNKNOWN_TITLE = "Sin título"
@@ -63,5 +67,23 @@ export function trackRow(track: LibraryTrack): TrackRow {
     coverUrl: track.has_cover ? `/api/library/${track.id}/cover` : null,
     kept: track.kept,
     label: track.artist ? `${title} – ${track.artist}` : title,
+    quality: qualityLabel(track),
+    qualityNote: track.quality_note || null,
   }
+}
+
+const LOSSLESS_CODECS = new Set(["flac", "alac", "wavpack", "tta", "ape"])
+
+/** "MP3 · 320 kbps" for lossy audio, "FLAC" for lossless (its bitrate says nothing about quality). */
+export function qualityLabel(track: LibraryTrack): string | null {
+  const codec = (track.codec || track.format || "").toLowerCase()
+  if (!codec) return null
+  const lossless = LOSSLESS_CODECS.has(codec) || codec.startsWith("pcm_")
+  const name = (codec.startsWith("pcm_") ? "pcm" : codec).toUpperCase()
+  return !lossless && typeof track.bitrate_kbps === "number" ? `${name} · ${track.bitrate_kbps} kbps` : name
+}
+
+/** Ids of every track that belongs to a group of possible duplicates. */
+export function duplicateIds(groups: LibraryTrack[][]): Set<string> {
+  return new Set(groups.flat().map((t) => t.id))
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { AudioLines, Bookmark, BookmarkCheck, Music2, Trash2 } from "lucide-react"
+import { AudioLines, Bookmark, BookmarkCheck, Copy, Music2, Trash2 } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,8 +12,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/src/components/ui/alert-dialog"
-import { listTracks, removeTrack, setKept } from "@/src/lib/library-client"
-import { formatBytes, trackRow } from "@/src/lib/library-view"
+import { listDuplicates, listTracks, removeTrack, setKept } from "@/src/lib/library-client"
+import { duplicateIds, formatBytes, trackRow } from "@/src/lib/library-view"
 import type { LibraryTrack } from "@/src/types/api"
 import { usePlayer } from "@/src/components/features/player/PlayerProvider"
 
@@ -63,7 +63,14 @@ export default function LibraryPanel({ onGoToDownloads }: LibraryPanelProps) {
   const [loadingMore, setLoadingMore] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<LibraryTrack | null>(null)
   const [notice, setNotice] = useState("")
+  const [duplicates, setDuplicates] = useState<Set<string>>(new Set())
   const latestRequest = useRef(0)
+
+  // Informational: failing to load duplicates never blocks the library
+  const refreshDuplicates = useCallback(async () => {
+    const result = await listDuplicates()
+    if (result.ok) setDuplicates(duplicateIds(result.data.groups))
+  }, [])
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query), SEARCH_DEBOUNCE_MS)
@@ -85,7 +92,8 @@ export default function LibraryPanel({ onGoToDownloads }: LibraryPanelProps) {
     setKeptBytes(result.data.kept_bytes)
     setError(null)
     setStatus("ready")
-  }, [debounced])
+    void refreshDuplicates()
+  }, [debounced, refreshDuplicates])
 
   useEffect(() => {
     void loadFirstPage()
@@ -128,6 +136,7 @@ export default function LibraryPanel({ onGoToDownloads }: LibraryPanelProps) {
     }
     player.removeTrack(track.id)
     setItems((current) => current.filter((t) => t.id !== track.id))
+    void refreshDuplicates()
     setTotal((count) => Math.max(count - 1, 0))
     if (track.kept) setKeptBytes((bytes) => Math.max(bytes - track.size_bytes, 0))
     setNotice(`Eliminada «${track.title ?? "Sin título"}»`)
@@ -238,20 +247,36 @@ export default function LibraryPanel({ onGoToDownloads }: LibraryPanelProps) {
                     <span className="block truncate px-1 text-xs text-muted-foreground">{row.artist}</span>
                     <span className="absolute right-3.5 top-3.5 rounded-full bg-plum/85 px-2 py-0.5 text-xs font-semibold tabular-nums text-cassette">{row.duration}</span>
                   </button>
-                  <div className="mt-auto flex justify-end gap-0.5 px-1.5 pb-1.5">
-                    <button
-                      type="button"
-                      onClick={() => void toggleKept(track)}
-                      aria-pressed={track.kept}
-                      aria-label={`Conservar ${row.title}`}
-                      title={track.kept ? "Conservada: no se elimina sola" : "Se eliminará con la limpieza automática"}
-                      className={`${actionButton} ${track.kept ? "text-sun" : ""}`}
-                    >
-                      {track.kept ? <BookmarkCheck aria-hidden="true" className="size-5" /> : <Bookmark aria-hidden="true" className="size-5" />}
-                    </button>
-                    <button type="button" onClick={() => setPendingDelete(track)} aria-label={`Eliminar ${row.title}`} className={`${actionButton} hover:text-tomato`}>
-                      <Trash2 aria-hidden="true" className="size-5" />
-                    </button>
+                  <div className="mt-auto flex items-center justify-between gap-1 px-1.5 pb-1.5">
+                    <div className="flex min-w-0 flex-wrap gap-1 pl-1">
+                      {row.quality && (
+                        <span title={row.qualityNote ?? undefined} className={`rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums ${row.qualityNote ? "border-sun text-sun" : "border-surface-border text-muted-foreground"}`}>
+                          {row.quality}
+                          {row.qualityNote && <span className="sr-only">. {row.qualityNote}</span>}
+                        </span>
+                      )}
+                      {duplicates.has(track.id) && (
+                        <span title="Parece la misma canción que otra de tu biblioteca. No se borra nada solo." className="inline-flex items-center gap-1 rounded-full border border-coral px-2 py-0.5 text-xs font-semibold text-coral">
+                          <Copy aria-hidden="true" className="size-3" />
+                          Posible duplicado
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => void toggleKept(track)}
+                        aria-pressed={track.kept}
+                        aria-label={`Conservar ${row.title}`}
+                        title={track.kept ? "Conservada: no se elimina sola" : "Se eliminará con la limpieza automática"}
+                        className={`${actionButton} ${track.kept ? "text-sun" : ""}`}
+                      >
+                        {track.kept ? <BookmarkCheck aria-hidden="true" className="size-5" /> : <Bookmark aria-hidden="true" className="size-5" />}
+                      </button>
+                      <button type="button" onClick={() => setPendingDelete(track)} aria-label={`Eliminar ${row.title}`} className={`${actionButton} hover:text-tomato`}>
+                        <Trash2 aria-hidden="true" className="size-5" />
+                      </button>
+                    </div>
                   </div>
                 </li>
               )
