@@ -247,22 +247,24 @@ export default function LibraryPanel({ onGoToDownloads }: LibraryPanelProps) {
                     <span className="block truncate px-1 text-xs text-muted-foreground">{row.artist}</span>
                     <span className="absolute right-3.5 top-3.5 rounded-full bg-plum/85 px-2 py-0.5 text-xs font-semibold tabular-nums text-cassette">{row.duration}</span>
                   </button>
-                  <div className="mt-auto flex items-center justify-between gap-1 px-1.5 pb-1.5">
-                    <div className="flex min-w-0 flex-wrap gap-1 pl-1">
-                      {row.quality && (
-                        <span title={row.qualityNote ?? undefined} className={`rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums ${row.qualityNote ? "border-sun text-sun" : "border-surface-border text-muted-foreground"}`}>
-                          {row.quality}
-                          {row.qualityNote && <span className="sr-only">. {row.qualityNote}</span>}
-                        </span>
-                      )}
-                      {duplicates.has(track.id) && (
-                        <span title="Parece la misma canción que otra de tu biblioteca. No se borra nada solo." className="inline-flex items-center gap-1 rounded-full border border-coral px-2 py-0.5 text-xs font-semibold text-coral">
-                          <Copy aria-hidden="true" className="size-3" />
-                          Posible duplicado
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 gap-0.5">
+                  <div className="mt-auto px-1.5 pb-1.5">
+                    {(row.quality || duplicates.has(track.id)) && (
+                      <div className="flex flex-wrap gap-1 px-1 pb-1">
+                        {row.quality && (
+                          <span title={row.qualityNote ?? undefined} className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums ${row.qualityNote ? "border-sun text-sun" : "border-surface-border text-muted-foreground"}`}>
+                            {row.quality}
+                            {row.qualityNote && <span className="sr-only">. {row.qualityNote}</span>}
+                          </span>
+                        )}
+                        {duplicates.has(track.id) && (
+                          <span title="Parece la misma canción que otra de tu biblioteca. No se borra nada solo." className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-coral px-2 py-0.5 text-xs font-semibold text-coral">
+                            <Copy aria-hidden="true" className="size-3 shrink-0" />
+                            Posible duplicado
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <div className="flex justify-end gap-0.5">
                       <button
                         type="button"
                         onClick={() => void toggleKept(track)}
