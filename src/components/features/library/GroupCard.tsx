@@ -23,7 +23,7 @@ export default function GroupCard({ group, onOpen, onPlay }: GroupCardProps) {
           )}
         </span>
         <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-foreground">{group.title}</span>
-        <span className="block truncate text-xs text-muted-foreground">{group.subtitle}</span>
+        <span data-group-subtitle className="block break-words text-xs text-muted-foreground">{group.subtitle}</span>
       </button>
       <button
         type="button"

@@ -60,8 +60,8 @@ export default function LibraryToolbar({
         {summary && <p className="text-sm text-muted-foreground">{summary}</p>}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="sm:w-80">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="min-w-0 md:flex-1">
           <label htmlFor="library-search" className="mb-1.5 block text-base font-bold text-foreground">
             Buscar en la biblioteca
           </label>
@@ -76,7 +76,7 @@ export default function LibraryToolbar({
           />
         </div>
 
-        <div role="radiogroup" aria-label="Vista" className="flex flex-wrap gap-2">
+        <div role="radiogroup" aria-label="Vista" className="flex flex-wrap gap-1.5 md:shrink-0 md:gap-2">
           {VIEWS.map(({ value, label }, index) => {
             const selected = view === value
             return (
@@ -91,7 +91,7 @@ export default function LibraryToolbar({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onViewChange(value)}
                 onKeyDown={(event) => moveView(event, index)}
-                className={`min-h-11 rounded-full border-2 border-mode px-5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${selected ? "bg-mode text-mode-ink" : "text-mode hover:bg-mode hover:text-mode-ink"}`}
+                className={`min-h-11 rounded-full border-2 border-mode px-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:px-5 ${selected ? "bg-mode text-mode-ink" : "text-mode hover:bg-mode hover:text-mode-ink"}`}
               >
                 {label}
               </button>
@@ -99,7 +99,7 @@ export default function LibraryToolbar({
           })}
         </div>
 
-        <div>
+        <div className="md:shrink-0">
           <label htmlFor="library-sort" className="mb-1.5 block text-base font-bold text-foreground">
             Ordenar por
           </label>

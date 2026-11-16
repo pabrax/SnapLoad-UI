@@ -18,7 +18,7 @@ import { loadProgressLabel, shouldAutoLoad, summaryLabel, visibleTracks } from "
 import type { GroupFilter, LibraryView } from "@/src/lib/library-state"
 import GroupCard from "@/src/components/features/library/GroupCard"
 import LibraryToolbar from "@/src/components/features/library/LibraryToolbar"
-import TrackRowItem from "@/src/components/features/library/TrackRowItem"
+import TrackRowItem, { TRACK_ROW_GRID } from "@/src/components/features/library/TrackRowItem"
 import type { LibraryTrack } from "@/src/types/api"
 import { usePlayer } from "@/src/components/features/player/PlayerProvider"
 
@@ -266,13 +266,12 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
       {status === "ready" && items.length > 0 && !groupView && (
         <>
           <div className="overflow-hidden rounded-2xl border-2 border-surface-border bg-card">
-            <div role="presentation" className="hidden grid-cols-[48px_40px_minmax(0,2fr)_minmax(0,1fr)_auto_auto_auto] gap-x-3 border-b border-surface-border px-3 py-2 text-xs font-semibold text-muted-foreground md:grid">
+            <div role="presentation" data-header className={`hidden border-b border-surface-border text-xs font-semibold text-muted-foreground md:grid ${TRACK_ROW_GRID}`}>
               <span className="col-start-1 text-center">#</span>
-              <span className="col-start-3">Título</span>
-              <span className="col-start-4">Álbum</span>
-              <span className="col-start-5">Calidad</span>
-              <span className="col-start-6">Duración</span>
-              <span className="col-start-7 w-[5.5rem]" />
+              <span data-col="title" className="col-start-3 text-left">Título</span>
+              <span data-col="album" className="col-start-4 text-left">Álbum</span>
+              <span data-col="quality" className="col-start-5 text-left">Calidad</span>
+              <span data-col="duration" className="col-start-6 text-right">Duración</span>
             </div>
             <ul role="list" aria-label="Canciones" className="divide-y divide-surface-border">
               {songs.map((track, index) => (
