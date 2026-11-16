@@ -3,6 +3,7 @@
 import { useRef } from "react"
 import type { KeyboardEvent } from "react"
 import { X } from "lucide-react"
+import { nextRadioIndex } from "@/src/lib/library-state"
 import type { LibraryView } from "@/src/lib/library-state"
 import type { SortKey } from "@/src/lib/library-view"
 
@@ -45,10 +46,9 @@ export default function LibraryToolbar({
   const radios = useRef<(HTMLButtonElement | null)[]>([])
 
   const moveView = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
-    if (step === 0) return
+    const next = nextRadioIndex(event.key, index, VIEWS.length)
+    if (next === null) return
     event.preventDefault()
-    const next = (index + step + VIEWS.length) % VIEWS.length
     onViewChange(VIEWS[next].value)
     radios.current[next]?.focus()
   }

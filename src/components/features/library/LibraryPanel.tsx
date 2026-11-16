@@ -14,7 +14,7 @@ import {
 import { listDuplicates, listTracks, removeTrack, setKept } from "@/src/lib/library-client"
 import { duplicateIds, groupTracks } from "@/src/lib/library-view"
 import type { SortKey } from "@/src/lib/library-view"
-import { loadProgressLabel, shouldAutoLoad, summaryLabel, visibleTracks } from "@/src/lib/library-state"
+import { applyKeep, loadProgressLabel, shouldAutoLoad, summaryLabel, visibleTracks } from "@/src/lib/library-state"
 import type { GroupFilter, LibraryView } from "@/src/lib/library-state"
 import GroupCard from "@/src/components/features/library/GroupCard"
 import LibraryToolbar from "@/src/components/features/library/LibraryToolbar"
@@ -68,7 +68,18 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   const [pendingDelete, setPendingDelete] = useState<LibraryTrack | null>(null)
   const [notice, setNotice] = useState("")
   const [duplicates, setDuplicates] = useState<Set<string>>(new Set())
+  const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
+  const [focusAfterDelete, setFocusAfterDelete] = useState<{ rowId: string | null } | null>(null)
   const latestRequest = useRef(0)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  const markBusy = (id: string, busy: boolean) =>
+    setBusyIds((current) => {
+      const next = new Set(current)
+      if (busy) next.add(id)
+      else next.delete(id)
+      return next
+    })
 
   // Informational: failing to load duplicates never blocks the library
   const refreshDuplicates = useCallback(async () => {
@@ -145,26 +156,44 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   }
 
   const toggleKept = async (track: LibraryTrack) => {
+    if (busyIds.has(track.id)) return
+    markBusy(track.id, true)
     const result = await setKept(track.id, !track.kept)
+    markBusy(track.id, false)
     if (!result.ok) {
       setNotice(`No se pudo actualizar «${track.title ?? "Sin título"}»: ${result.error}`)
       return
     }
-    setItems((current) => current.map((t) => (t.id === track.id ? { ...t, kept: result.data.kept } : t)))
-    setKeptBytes((bytes) => bytes + (result.data.kept ? track.size_bytes : -track.size_bytes))
+    setItems((current) => applyKeep(current, 0, track.id, result.data.kept).tracks)
+    setKeptBytes((bytes) => applyKeep(items, bytes, track.id, result.data.kept).keptBytes)
     setNotice(result.data.kept ? "Canción conservada" : "La canción se eliminará con la limpieza automática")
   }
+
+  const songs = visibleTracks(items, sort, groupFilter)
+
+  // Runs after the deletion has rendered: the row that took the deleted one's place (or the search box) gets focus
+  useEffect(() => {
+    if (!focusAfterDelete) return
+    const row = focusAfterDelete.rowId && listRef.current?.querySelector(`[data-row-id="${focusAfterDelete.rowId}"] button[aria-label^="Reproducir"]`)
+    const target = row || document.getElementById("library-search")
+    if (target instanceof HTMLElement) target.focus()
+    setFocusAfterDelete(null)
+  }, [focusAfterDelete])
 
   const confirmDelete = async () => {
     const track = pendingDelete
     setPendingDelete(null)
-    if (!track) return
+    if (!track || busyIds.has(track.id)) return
+    markBusy(track.id, true)
     const result = await removeTrack(track.id)
+    markBusy(track.id, false)
     if (!result.ok) {
       setNotice(`No se pudo eliminar «${track.title ?? "Sin título"}»: ${result.error}`)
       return
     }
     player.removeTrack(track.id)
+    const position = songs.findIndex((t) => t.id === track.id)
+    setFocusAfterDelete({ rowId: (songs[position + 1] ?? songs[position - 1])?.id ?? null })
     setItems((current) => current.filter((t) => t.id !== track.id))
     void refreshDuplicates()
     setTotal((count) => Math.max(count - 1, 0))
@@ -172,10 +201,18 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
     setNotice(`Eliminada «${track.title ?? "Sin título"}»`)
   }
 
-  const songs = visibleTracks(items, sort, groupFilter)
   const groupFilterTitle = groupFilter ? (groupTracks(items, groupFilter.by).find((g) => g.key === groupFilter.key)?.title ?? null) : null
   const groupView = view === "albums" ? "album" : view === "artists" ? "artist" : null
   const progressLabel = groupView ? loadProgressLabel(items.length, total) : null
+  const loadingEveryTrack = shouldAutoLoad(view, items.length, total) && !loadMoreFailed
+  const loadMoreError = (
+    <div role="alert" className="text-center">
+      <p className="text-foreground">No se pudieron cargar más canciones.</p>
+      <button type="button" onClick={() => void loadMore()} className="mt-2 min-h-11 rounded-full bg-tomato px-5 font-bold text-plum hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        Reintentar
+      </button>
+    </div>
+  )
 
   return (
     <div className="space-y-5">
@@ -250,16 +287,11 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
 
       {status === "ready" && groupView && (
         <>
-          <p aria-live="polite" className="text-center text-sm text-muted-foreground">
-            {progressLabel}
+          <p className="text-center text-sm text-muted-foreground">{progressLabel}</p>
+          <p aria-live="polite" className="sr-only">
+            {loadingEveryTrack ? "Cargando todas las canciones…" : "Canciones cargadas"}
           </p>
-          {loadMoreFailed && (
-            <div className="text-center">
-              <button type="button" onClick={() => void loadMore()} className="min-h-11 rounded-full bg-tomato px-5 font-bold text-plum hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                Reintentar
-              </button>
-            </div>
-          )}
+          {loadMoreFailed && loadMoreError}
         </>
       )}
 
@@ -273,7 +305,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
               <span data-col="quality" className="col-start-5 text-left">Calidad</span>
               <span data-col="duration" className="col-start-6 text-right">Duración</span>
             </div>
-            <ul role="list" aria-label="Canciones" className="divide-y divide-surface-border">
+            <ul ref={listRef} role="list" aria-label="Canciones" className="divide-y divide-surface-border">
               {songs.map((track, index) => (
                 <TrackRowItem
                   key={track.id}
@@ -281,6 +313,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
                   index={index}
                   isCurrent={player.track?.id === track.id}
                   isDuplicate={duplicates.has(track.id)}
+                  busy={busyIds.has(track.id)}
                   onPlay={() => player.playTracks(songs, index)}
                   onToggleKeep={() => void toggleKept(track)}
                   onDelete={() => setPendingDelete(track)}
@@ -289,6 +322,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
             </ul>
           </div>
 
+          {loadMoreFailed && loadMoreError}
           {items.length < total && (
             <div className="text-center">
               <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="min-h-11 rounded-full border-2 border-mode px-6 font-bold text-mode hover:bg-mode hover:text-mode-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60">
