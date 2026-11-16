@@ -12,14 +12,20 @@ export function fileStem(fileName: string): string {
 const normalize = (text: string) => text.toLowerCase().trim().replace(/\s+/g, " ")
 
 function trackNames(track: LibraryTrack): string[] {
-  if (!track.title) return []
-  const title = normalize(track.title)
+  const title = normalize(track.title ?? "")
+  if (!title) return []
   return track.artist ? [`${normalize(track.artist)} - ${title}`, title] : [title]
 }
 
 /** The track whose "artist - title" or title equals the file stem; null unless exactly one does. */
 export function matchLibraryTrack(fileName: string, tracks: LibraryTrack[]): LibraryTrack | null {
   const stem = normalize(fileStem(fileName))
+  if (!stem) return null
   const matches = tracks.filter((track) => trackNames(track).includes(stem))
   return matches.length === 1 ? matches[0] : null
+}
+
+/** Like matchLibraryTrack, but null when the page holds only part of the candidates (total > tracks.length). */
+export function matchWithinPage(fileName: string, tracks: LibraryTrack[], total: number): LibraryTrack | null {
+  return total > tracks.length ? null : matchLibraryTrack(fileName, tracks)
 }

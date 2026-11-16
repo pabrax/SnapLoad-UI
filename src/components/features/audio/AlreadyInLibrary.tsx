@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Music2 } from "lucide-react"
 import { Button } from "@/src/components/ui/button"
 import { useScrollIntoView } from "@/src/components/features/shared/use-scroll-into-view"
 import { usePlayer } from "@/src/components/features/player/PlayerProvider"
+import { tileColor } from "@/src/components/features/library/TrackRowItem"
 import { listTracks } from "@/src/lib/library-client"
-import { fileStem, matchLibraryTrack } from "@/src/lib/library-match"
+import { fileStem, matchWithinPage } from "@/src/lib/library-match"
 import { qualityLabel, trackRow } from "@/src/lib/library-view"
 import { downloadFile } from "@/src/lib/utils/download-helpers"
 import type { LibraryTrack, ProducedFile } from "@/src/types/api"
@@ -44,7 +46,7 @@ export function AlreadyInLibrary({ files, jobId, onOpenLibrary, onClean }: Alrea
     setLookupFailed(false)
     void listTracks({ limit: CANDIDATE_LIMIT, q: query }).then((result) => {
       if (cancelled) return
-      if (result.ok) setMatch(matchLibraryTrack(file.name, result.data.tracks))
+      if (result.ok) setMatch(matchWithinPage(file.name, result.data.tracks, result.data.total))
       else setLookupFailed(true)
     })
     return () => {
@@ -69,10 +71,14 @@ export function AlreadyInLibrary({ files, jobId, onOpenLibrary, onClean }: Alrea
       <p className="mb-3 text-sm text-muted-foreground">No se descargó nada nuevo.</p>
 
       <div className="flex items-start gap-3">
-        {row?.coverUrl && (
+        {match && row && (row.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={row.coverUrl} alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-xl border-2 border-plum bg-plum-raised object-cover" />
-        )}
+          <img src={row.coverUrl} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl border-2 border-plum bg-plum-raised object-cover" />
+        ) : (
+          <span aria-hidden="true" className={`flex size-14 shrink-0 items-center justify-center rounded-xl ${tileColor(match.id)}`}>
+            <Music2 className="size-1/2 text-plum" />
+          </span>
+        ))}
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-bold text-foreground" title={file.name}>{stem}</p>
           {match && row && (
@@ -89,7 +95,7 @@ export function AlreadyInLibrary({ files, jobId, onOpenLibrary, onClean }: Alrea
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {match && (
-          <Button type="button" onClick={() => player.playTracks([match], 0)} className="min-h-11 rounded-full bg-violet px-5 font-bold text-plum hover:brightness-110">
+          <Button type="button" onClick={() => player.playTracks([match], 0)} className="min-h-11 rounded-full bg-mode px-5 font-bold text-mode-ink hover:brightness-110">
             Reproducir ahora
           </Button>
         )}

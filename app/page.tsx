@@ -35,6 +35,12 @@ export default function MusicDownloader() {
     setTab('library')
   }
 
+  // The prefilled search is single use: leaving the Library tab drops it.
+  const changeTab = (next: TabType) => {
+    if (next !== 'library') setLibraryQuery("")
+    setTab(next)
+  }
+
   const isDialogOpen = backendStatus === 'disconnected' && !dialogDismissed
 
   return (
@@ -46,13 +52,13 @@ export default function MusicDownloader() {
       <div className="relative z-10 w-full max-w-4xl px-4 md:px-6">
         <AudioHeader />
 
-        <TabSelector activeTab={tab} onTabChange={setTab} />
+        <TabSelector activeTab={tab} onTabChange={changeTab} />
 
         <Card className="relative rounded-3xl border-2 border-surface-border bg-card p-5 sm:p-6 md:p-8">
           <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} className="relative">
             {tab === 'audio' && <AudioDownloadForm backendStatus={backendStatus} onOpenLibrary={openLibrary} />}
             {tab === 'video' && <VideoDownloader noCard backendStatus={backendStatus} />}
-            {tab === 'library' && <LibraryPanel initialQuery={libraryQuery} onGoToDownloads={() => setTab('audio')} />}
+            {tab === 'library' && <LibraryPanel initialQuery={libraryQuery} onGoToDownloads={() => changeTab('audio')} />}
           </div>
         </Card>
 

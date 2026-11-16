@@ -150,6 +150,7 @@ export default function AudioDownloadForm({ backendStatus, onOpenLibrary }: Audi
     setStatus("loading")
     
     resetPlaylistState()
+    resetProgressState()
     
     setResultQuality(quality)
     setResultFormat(format)
@@ -318,7 +319,7 @@ export default function AudioDownloadForm({ backendStatus, onOpenLibrary }: Audi
       )}
 
       {/* Success */}
-      {status === "success" && files.length > 0 && reused && onOpenLibrary && (
+      {status === "success" && files.length > 0 && reused && overrideFiles.length === 0 && onOpenLibrary && (
         <AlreadyInLibrary
           files={files}
           jobId={jobId}
@@ -326,7 +327,7 @@ export default function AudioDownloadForm({ backendStatus, onOpenLibrary }: Audi
           onClean={handleCleanup}
         />
       )}
-      {status === "success" && files.length > 0 && !(reused && onOpenLibrary) && (
+      {status === "success" && files.length > 0 && !(reused && overrideFiles.length === 0 && onOpenLibrary) && (
         <DownloadSuccess
           files={files}
           jobId={jobId}
