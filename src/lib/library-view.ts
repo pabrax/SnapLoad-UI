@@ -87,3 +87,74 @@ export function qualityLabel(track: LibraryTrack): string | null {
 export function duplicateIds(groups: LibraryTrack[][]): Set<string> {
   return new Set(groups.flat().map((t) => t.id))
 }
+
+export type SortKey = "recent" | "title" | "artist" | "duration"
+
+export interface TrackGroup {
+  key: string
+  title: string
+  subtitle: string
+  coverId: string | null
+  tracks: LibraryTrack[]
+}
+
+const UNKNOWN_ALBUM = "Sin álbum"
+
+/** A-Z, case-insensitive, locale "es". */
+function compareNames(a: string, b: string): number {
+  return a.localeCompare(b, "es", { sensitivity: "base" })
+}
+
+/** Orders by a nullable value with nulls last. */
+function compareNullable<T>(a: T | null, b: T | null, compare: (x: T, y: T) => number): number {
+  if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1
+  return compare(a, b)
+}
+
+function compareBy(key: Exclude<SortKey, "recent">, a: LibraryTrack, b: LibraryTrack): number {
+  if (key === "duration") return compareNullable(a.duration_s, b.duration_s, (x, y) => x - y)
+  const byKey = compareNullable(a[key], b[key], compareNames)
+  return byKey || compareNullable(a.title, b.title, compareNames)
+}
+
+/** A sorted copy of the tracks; "recent" keeps the API order (newest first). */
+export function sortTracks(tracks: LibraryTrack[], key: SortKey): LibraryTrack[] {
+  if (key === "recent") return [...tracks]
+  return tracks
+    .map((track, index) => ({ track, index }))
+    .sort((a, b) => compareBy(key, a.track, b.track) || a.index - b.index)
+    .map(({ track }) => track)
+}
+
+function songCount(count: number): string {
+  return count === 1 ? "1 canción" : `${count} canciones`
+}
+
+function groupSubtitle(tracks: LibraryTrack[], by: "album" | "artist"): string {
+  if (by === "artist") return songCount(tracks.length)
+  const artists = new Set(tracks.map((t) => t.artist))
+  const sharedArtist = artists.size === 1 ? tracks[0].artist : null
+  return `${sharedArtist || "Varios artistas"} · ${songCount(tracks.length)}`
+}
+
+/** Groups tracks by album or artist name (trimmed, case-insensitive); the unknown group goes last. */
+export function groupTracks(tracks: LibraryTrack[], by: "album" | "artist"): TrackGroup[] {
+  const unknownTitle = by === "album" ? UNKNOWN_ALBUM : UNKNOWN_ARTIST
+  const buckets = new Map<string, { title: string; tracks: LibraryTrack[] }>()
+  for (const track of tracks) {
+    const name = (track[by] ?? "").trim()
+    const id = name.toLowerCase()
+    const bucket = buckets.get(id) ?? { title: name || unknownTitle, tracks: [] }
+    bucket.tracks.push(track)
+    buckets.set(id, bucket)
+  }
+  return [...buckets.entries()]
+    .sort(([a, x], [b, y]) => (a === "" ? 1 : b === "" ? -1 : compareNames(x.title, y.title)))
+    .map(([id, { title, tracks: members }]) => ({
+      key: `${by}:${id}`,
+      title,
+      subtitle: groupSubtitle(members, by),
+      coverId: members.find((t) => t.has_cover)?.id ?? null,
+      tracks: members,
+    }))
+}

@@ -1,7 +1,7 @@
 // Display formatting of library rows (Node runs the .ts directly).
 import test from "node:test"
 import assert from "node:assert/strict"
-import { formatDuration, formatBytes, trackRow, qualityLabel, duplicateIds } from "../src/lib/library-view.ts"
+import { formatDuration, formatBytes, trackRow, qualityLabel, duplicateIds, sortTracks, groupTracks } from "../src/lib/library-view.ts"
 
 test("durations render as m:ss and h:mm:ss", () => {
   assert.equal(formatDuration(0), "0:00")
@@ -92,4 +92,67 @@ test("duplicateIds collects every track of every group", () => {
   const a = { ...base, id: "a" }, b = { ...base, id: "b" }, c = { ...base, id: "c" }
   assert.deepEqual([...duplicateIds([[a, b], [c, { ...base, id: "d" }]])].sort(), ["a", "b", "c", "d"])
   assert.equal(duplicateIds([]).size, 0)
+})
+
+const t = (id, fields) => ({ ...base, id, ...fields })
+const ids = (tracks) => tracks.map((x) => x.id)
+
+test("sortTracks recent keeps the input order and returns a new array", () => {
+  const input = [t("b", { title: "B" }), t("a", { title: "A" })]
+  const out = sortTracks(input, "recent")
+  assert.deepEqual(ids(out), ["b", "a"])
+  assert.notEqual(out, input)
+  assert.deepEqual(sortTracks([], "title"), [])
+})
+
+test("sortTracks title is case-insensitive, accent-aware, nulls last, and does not mutate", () => {
+  const input = [t("n", { title: null }), t("z", { title: "zeta" }), t("a", { title: "Álamo" }), t("b", { title: "beta" })]
+  const copy = [...input]
+  assert.deepEqual(ids(sortTracks(input, "title")), ["a", "b", "z", "n"])
+  assert.deepEqual(input, copy)
+})
+
+test("sortTracks artist breaks ties by title then original order", () => {
+  const input = [
+    t("n", { artist: null, title: "A" }),
+    t("1", { artist: "Band", title: "B" }),
+    t("2", { artist: "band", title: "A" }),
+    t("3", { artist: "Band", title: "A" }),
+  ]
+  assert.deepEqual(ids(sortTracks(input, "artist")), ["2", "3", "1", "n"])
+})
+
+test("sortTracks duration is shortest first, null last, stable", () => {
+  const input = [t("n", { duration_s: null }), t("l", { duration_s: 300 }), t("s1", { duration_s: 10 }), t("s2", { duration_s: 10 })]
+  assert.deepEqual(ids(sortTracks(input, "duration")), ["s1", "s2", "l", "n"])
+})
+
+test("groupTracks by album groups case-insensitively with the unknown group last", () => {
+  const input = [
+    t("1", { album: "Zeta", artist: "X" }),
+    t("2", { album: null, artist: "X" }),
+    t("3", { album: " alfa ", artist: "X", has_cover: true }),
+    t("4", { album: "ZETA", artist: "Y" }),
+    t("5", { album: "  ", artist: null }),
+    t("6", { album: "Alfa", artist: "X", has_cover: true }),
+  ]
+  const groups = groupTracks(input, "album")
+  assert.deepEqual(groups.map((g) => g.key), ["album:alfa", "album:zeta", "album:"])
+  assert.deepEqual(groups.map((g) => g.title), ["alfa", "Zeta", "Sin álbum"])
+  assert.deepEqual(groups.map((g) => g.subtitle), ["X · 2 canciones", "Varios artistas · 2 canciones", "Varios artistas · 2 canciones"])
+  assert.deepEqual(groups.map((g) => g.coverId), ["3", null, null])
+  assert.deepEqual(ids(groups[1].tracks), ["1", "4"])
+})
+
+test("groupTracks album subtitle uses the singular for one track", () => {
+  assert.equal(groupTracks([t("1", { album: "A", artist: "X" })], "album")[0].subtitle, "X · 1 canción")
+})
+
+test("groupTracks by artist puts unknown artists last", () => {
+  const input = [t("1", { artist: null }), t("2", { artist: "beta" }), t("3", { artist: "Alfa" }), t("4", { artist: "BETA" })]
+  const groups = groupTracks(input, "artist")
+  assert.deepEqual(groups.map((g) => g.key), ["artist:alfa", "artist:beta", "artist:"])
+  assert.deepEqual(groups.map((g) => g.title), ["Alfa", "beta", "Artista desconocido"])
+  assert.deepEqual(groups.map((g) => g.subtitle), ["1 canción", "2 canciones", "1 canción"])
+  assert.deepEqual(groupTracks([], "artist"), [])
 })
