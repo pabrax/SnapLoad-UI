@@ -53,9 +53,10 @@ function EmptyCassette() {
 
 export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: LibraryPanelProps) {
   const player = usePlayer()
-  const [items, setItems] = useState<LibraryTrack[]>([])
+  // Tracks and their kept size change together, so they live in one state to keep updates consistent
+  const [library, setLibrary] = useState<{ items: LibraryTrack[]; keptBytes: number }>({ items: [], keptBytes: 0 })
+  const { items, keptBytes } = library
   const [total, setTotal] = useState(0)
-  const [keptBytes, setKeptBytes] = useState(0)
   const [status, setStatus] = useState<Status>("loading")
   const [error, setError] = useState<{ message: string; retryable: boolean } | null>(null)
   const [query, setQuery] = useState(initialQuery)
@@ -104,9 +105,8 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
       setStatus("error")
       return
     }
-    setItems(result.data.tracks)
+    setLibrary({ items: result.data.tracks, keptBytes: result.data.kept_bytes })
     setTotal(result.data.total)
-    setKeptBytes(result.data.kept_bytes)
     setError(null)
     setStatus("ready")
     void refreshDuplicates()
@@ -125,12 +125,10 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
     setLoadingMore(false)
     if (!result.ok) {
       setLoadMoreFailed(true)
-      setNotice(`No se pudieron cargar más canciones: ${result.error}`)
       return
     }
-    setItems((current) => [...current, ...result.data.tracks])
+    setLibrary((current) => ({ items: [...current.items, ...result.data.tracks], keptBytes: result.data.kept_bytes }))
     setTotal(result.data.total)
-    setKeptBytes(result.data.kept_bytes)
   }
 
   const autoLoading = status === "ready" && !loadingMore && !loadMoreFailed && shouldAutoLoad(view, items.length, total)
@@ -164,8 +162,10 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
       setNotice(`No se pudo actualizar «${track.title ?? "Sin título"}»: ${result.error}`)
       return
     }
-    setItems((current) => applyKeep(current, 0, track.id, result.data.kept).tracks)
-    setKeptBytes((bytes) => applyKeep(items, bytes, track.id, result.data.kept).keptBytes)
+    setLibrary((current) => {
+      const next = applyKeep(current.items, current.keptBytes, track.id, result.data.kept)
+      return { items: next.tracks, keptBytes: next.keptBytes }
+    })
     setNotice(result.data.kept ? "Canción conservada" : "La canción se eliminará con la limpieza automática")
   }
 
@@ -194,10 +194,12 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
     player.removeTrack(track.id)
     const position = songs.findIndex((t) => t.id === track.id)
     setFocusAfterDelete({ rowId: (songs[position + 1] ?? songs[position - 1])?.id ?? null })
-    setItems((current) => current.filter((t) => t.id !== track.id))
+    setLibrary((current) => ({
+      items: current.items.filter((t) => t.id !== track.id),
+      keptBytes: track.kept ? Math.max(current.keptBytes - track.size_bytes, 0) : current.keptBytes,
+    }))
     void refreshDuplicates()
     setTotal((count) => Math.max(count - 1, 0))
-    if (track.kept) setKeptBytes((bytes) => Math.max(bytes - track.size_bytes, 0))
     setNotice(`Eliminada «${track.title ?? "Sin título"}»`)
   }
 
@@ -289,7 +291,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
         <>
           <p className="text-center text-sm text-muted-foreground">{progressLabel}</p>
           <p aria-live="polite" className="sr-only">
-            {loadingEveryTrack ? "Cargando todas las canciones…" : "Canciones cargadas"}
+            {loadingEveryTrack ? "Cargando todas las canciones…" : loadMoreFailed ? "" : "Canciones cargadas"}
           </p>
           {loadMoreFailed && loadMoreError}
         </>
@@ -323,7 +325,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
           </div>
 
           {loadMoreFailed && loadMoreError}
-          {items.length < total && (
+          {!loadMoreFailed && items.length < total && (
             <div className="text-center">
               <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="min-h-11 rounded-full border-2 border-mode px-6 font-bold text-mode hover:bg-mode hover:text-mode-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60">
                 {loadingMore ? "Cargando…" : "Cargar más"}

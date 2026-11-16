@@ -14,7 +14,7 @@ interface TrackRowItemProps {
 }
 
 const actionButton =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-plum-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-plum-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
 
 // Shared by the list header and every row so their columns line up: phone = cover | stacked text and actions, md+ = full table.
 export const TRACK_ROW_GRID =
@@ -49,7 +49,7 @@ export default function TrackRowItem({ track, index, isCurrent, isDuplicate, bus
         type="button"
         onClick={onPlay}
         aria-label={`Reproducir ${row.label}`}
-        className="col-start-1 row-span-3 row-start-1 z-10 flex size-11 self-start items-center justify-center justify-self-center rounded-md text-foreground opacity-100 hover:bg-plum/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:row-span-1 md:self-center md:bg-plum-raised md:opacity-0 md:hover:opacity-100 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+        className="col-start-1 row-span-3 row-start-1 z-10 flex size-11 self-start items-center justify-center justify-self-center rounded-md text-foreground opacity-100 hover:bg-plum/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:row-span-1 md:row-start-1 md:self-center md:bg-plum-raised md:opacity-0 md:hover:opacity-100 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
       >
         <Play aria-hidden="true" className="size-5" />
       </button>
@@ -87,7 +87,7 @@ export default function TrackRowItem({ track, index, isCurrent, isDuplicate, bus
         <button
           type="button"
           onClick={onToggleKeep}
-          disabled={busy}
+          aria-disabled={busy}
           aria-pressed={track.kept}
           aria-label={`Conservar ${row.title}`}
           title={track.kept ? "Conservada: no se elimina sola" : "Se eliminará con la limpieza automática"}
@@ -95,7 +95,7 @@ export default function TrackRowItem({ track, index, isCurrent, isDuplicate, bus
         >
           {track.kept ? <BookmarkCheck aria-hidden="true" className="size-5" /> : <Bookmark aria-hidden="true" className="size-5" />}
         </button>
-        <button type="button" onClick={onDelete} disabled={busy} aria-label={`Eliminar ${row.title}`} className={`${actionButton} hover:text-tomato`}>
+        <button type="button" onClick={onDelete} aria-disabled={busy} aria-label={`Eliminar ${row.title}`} className={`${actionButton} hover:text-tomato`}>
           <Trash2 aria-hidden="true" className="size-5" />
         </button>
       </div>
