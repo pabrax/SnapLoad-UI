@@ -25,6 +25,8 @@ type Status = "loading" | "ready" | "error"
 interface LibraryPanelProps {
   // Sends the user to the audio download tab (shown in the empty state)
   onGoToDownloads: () => void
+  // Text the search starts with (e.g. coming from the "already in your library" card)
+  initialQuery?: string
 }
 
 const actionButton =
@@ -51,15 +53,15 @@ function EmptyCassette() {
   )
 }
 
-export default function LibraryPanel({ onGoToDownloads }: LibraryPanelProps) {
+export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: LibraryPanelProps) {
   const player = usePlayer()
   const [items, setItems] = useState<LibraryTrack[]>([])
   const [total, setTotal] = useState(0)
   const [keptBytes, setKeptBytes] = useState(0)
   const [status, setStatus] = useState<Status>("loading")
   const [error, setError] = useState<{ message: string; retryable: boolean } | null>(null)
-  const [query, setQuery] = useState("")
-  const [debounced, setDebounced] = useState("")
+  const [query, setQuery] = useState(initialQuery)
+  const [debounced, setDebounced] = useState(initialQuery)
   const [loadingMore, setLoadingMore] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<LibraryTrack | null>(null)
   const [notice, setNotice] = useState("")

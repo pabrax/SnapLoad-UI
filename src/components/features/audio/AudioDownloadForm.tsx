@@ -13,6 +13,7 @@ import { QualitySelector } from "./QualitySelector"
 import { AudioFormatSelector } from "./AudioFormatSelector"
 import { DownloadProgress, stageLabel } from "./DownloadProgress"
 import { DownloadSuccess } from "./DownloadSuccess"
+import { AlreadyInLibrary } from "./AlreadyInLibrary"
 import { DownloadError } from "./DownloadError"
 import { heroInputClass, heroLabelClass, primaryActionClass, cancelActionClass } from "@/src/components/features/shared/hero-field"
 import { isPlaylistUrl } from "@/src/lib/utils/download-helpers"
@@ -24,9 +25,11 @@ import type { AudioInfoResponse, DownloadStatus, BackendStatus } from "@/src/typ
 
 interface AudioDownloadFormProps {
   backendStatus: BackendStatus
+  // Opens the library tab searching for the given text
+  onOpenLibrary?: (query: string) => void
 }
 
-export default function AudioDownloadForm({ backendStatus }: AudioDownloadFormProps) {
+export default function AudioDownloadForm({ backendStatus, onOpenLibrary }: AudioDownloadFormProps) {
   const [url, setUrl] = useState("")
   const [quality, setQuality] = useState(DEFAULT_QUALITY)
   const [format, setFormat] = useState<string>(DEFAULT_AUDIO_FORMAT)
@@ -46,6 +49,7 @@ export default function AudioDownloadForm({ backendStatus }: AudioDownloadFormPr
     producedFiles,
     downloadId,
     fileDownloaded,
+    reused,
     startDownload: startProgressDownload, 
     cancelDownload,
     resetProgressState,
@@ -314,7 +318,15 @@ export default function AudioDownloadForm({ backendStatus }: AudioDownloadFormPr
       )}
 
       {/* Success */}
-      {status === "success" && files.length > 0 && (
+      {status === "success" && files.length > 0 && reused && onOpenLibrary && (
+        <AlreadyInLibrary
+          files={files}
+          jobId={jobId}
+          onOpenLibrary={onOpenLibrary}
+          onClean={handleCleanup}
+        />
+      )}
+      {status === "success" && files.length > 0 && !(reused && onOpenLibrary) && (
         <DownloadSuccess
           files={files}
           jobId={jobId}

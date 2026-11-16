@@ -21,6 +21,7 @@ const LibraryPanel = dynamic(() => import("@/src/components/features/library/Lib
 
 export default function MusicDownloader() {
   const [tab, setTab] = useState<TabType>('audio')
+  const [libraryQuery, setLibraryQuery] = useState("")
   const [dialogDismissed, setDialogDismissed] = useState(false)
   const { backendStatus } = useBackendHealth()
 
@@ -28,6 +29,11 @@ export default function MusicDownloader() {
   useEffect(() => {
     if (backendStatus === 'connected') setDialogDismissed(false)
   }, [backendStatus])
+
+  const openLibrary = (query: string) => {
+    setLibraryQuery(query)
+    setTab('library')
+  }
 
   const isDialogOpen = backendStatus === 'disconnected' && !dialogDismissed
 
@@ -44,9 +50,9 @@ export default function MusicDownloader() {
 
         <Card className="relative rounded-3xl border-2 border-surface-border bg-card p-5 sm:p-6 md:p-8">
           <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} className="relative">
-            {tab === 'audio' && <AudioDownloadForm backendStatus={backendStatus} />}
+            {tab === 'audio' && <AudioDownloadForm backendStatus={backendStatus} onOpenLibrary={openLibrary} />}
             {tab === 'video' && <VideoDownloader noCard backendStatus={backendStatus} />}
-            {tab === 'library' && <LibraryPanel onGoToDownloads={() => setTab('audio')} />}
+            {tab === 'library' && <LibraryPanel initialQuery={libraryQuery} onGoToDownloads={() => setTab('audio')} />}
           </div>
         </Card>
 

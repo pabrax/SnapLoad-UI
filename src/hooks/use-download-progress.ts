@@ -13,6 +13,8 @@ export interface UseDownloadProgressResult {
   downloadId: string | null
   producedFiles: Array<{ name: string; size_bytes?: number }>
   fileDownloaded: boolean
+  // true when the song was already available and nothing new was fetched
+  reused: boolean
   startDownload: (url: string, quality?: string, format?: string) => Promise<boolean>
   cancelDownload: () => void
   resetProgressState: () => void
@@ -28,6 +30,7 @@ export function useDownloadProgress(): UseDownloadProgressResult {
   const [downloadId, setDownloadId] = useState<string | null>(null)
   const [producedFiles, setProducedFiles] = useState<Array<{ name: string; size_bytes?: number }>>([])
   const [fileDownloaded, setFileDownloaded] = useState(false)
+  const [reused, setReused] = useState(false)
   
   const abortControllerRef = useRef<AbortController | null>(null)
   const pollingStoppedRef = useRef(false)
@@ -46,6 +49,7 @@ export function useDownloadProgress(): UseDownloadProgressResult {
     setDownloadId(null)
     setProducedFiles([])
     setFileDownloaded(false)
+    setReused(false)
     pollingStoppedRef.current = false
   }, [])
 
@@ -104,6 +108,7 @@ export function useDownloadProgress(): UseDownloadProgressResult {
       setIsLoading(true)
       setProgress(0)
       setStatus("starting")
+      setReused(false)
       setMessage("Iniciando descarga...")
       pollingStoppedRef.current = false
 
@@ -133,6 +138,7 @@ export function useDownloadProgress(): UseDownloadProgressResult {
       
       if (downloadResponse.status === 'ready' && Array.isArray(downloadResponse.files) && downloadResponse.files.length > 0) {
         const jobId = downloadResponse.job_id
+        setReused(true)
         setDownloadId(jobId)
         setMessage(downloadResponse.message || 'Descarga disponible')
         
@@ -149,28 +155,6 @@ export function useDownloadProgress(): UseDownloadProgressResult {
               setProgress(100)
               setStatus('success')
               setIsLoading(false)
-              
-              // Auto-descarga si es solo un archivo
-              if (files.length === 1) {
-                try {
-                  const filename = files[0].name
-                  const fileResp = await fetch(`/api/files/${encodeURIComponent(jobId)}/download/${encodeURIComponent(filename)}`)
-                  if (fileResp.ok) {
-                    const blob = await fileResp.blob()
-                    const downloadUrl = window.URL.createObjectURL(blob)
-                    const a = document.createElement('a')
-                    a.href = downloadUrl
-                    a.download = filename
-                    document.body.appendChild(a)
-                    a.click()
-                    window.URL.revokeObjectURL(downloadUrl)
-                    document.body.removeChild(a)
-                    setFileDownloaded(true)
-                  }
-                } catch (e) {
-                  console.error('[DOWNLOAD-PROGRESS] auto-download failed', e)
-                }
-              }
             } else {
               console.warn('[DOWNLOAD-PROGRESS] /api/files returned not ok, using fallback')
               // Fallback: mapear files desde paths
@@ -362,6 +346,7 @@ export function useDownloadProgress(): UseDownloadProgressResult {
     downloadId,
     producedFiles,
     fileDownloaded,
+    reused,
     startDownload,
     cancelDownload,
     resetProgressState,
