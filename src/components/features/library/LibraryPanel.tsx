@@ -13,7 +13,11 @@ import {
   AlertDialogTitle,
 } from "@/src/components/ui/alert-dialog"
 import { listDuplicates, listTracks, removeTrack, setKept } from "@/src/lib/library-client"
-import { duplicateIds, formatBytes, trackRow } from "@/src/lib/library-view"
+import { duplicateIds, groupTracks, trackRow } from "@/src/lib/library-view"
+import type { SortKey } from "@/src/lib/library-view"
+import { loadProgressLabel, shouldAutoLoad, summaryLabel, visibleTracks } from "@/src/lib/library-state"
+import type { GroupFilter, LibraryView } from "@/src/lib/library-state"
+import LibraryToolbar from "@/src/components/features/library/LibraryToolbar"
 import type { LibraryTrack } from "@/src/types/api"
 import { usePlayer } from "@/src/components/features/player/PlayerProvider"
 
@@ -63,6 +67,10 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   const [query, setQuery] = useState(initialQuery)
   const [debounced, setDebounced] = useState(initialQuery)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false)
+  const [view, setView] = useState<LibraryView>("songs")
+  const [sort, setSort] = useState<SortKey>("recent")
+  const [groupFilter, setGroupFilter] = useState<GroupFilter | null>(null)
   const [pendingDelete, setPendingDelete] = useState<LibraryTrack | null>(null)
   const [notice, setNotice] = useState("")
   const [duplicates, setDuplicates] = useState<Set<string>>(new Set())
@@ -82,6 +90,8 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   const loadFirstPage = useCallback(async () => {
     const request = ++latestRequest.current
     setStatus("loading")
+    setLoadingMore(false)
+    setLoadMoreFailed(false)
     const result = await listTracks({ limit: PAGE_SIZE, offset: 0, q: debounced })
     if (request !== latestRequest.current) return // a newer search superseded this one
     if (!result.ok) {
@@ -104,16 +114,40 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   const loadMore = async () => {
     const request = ++latestRequest.current
     setLoadingMore(true)
+    setLoadMoreFailed(false)
     const result = await listTracks({ limit: PAGE_SIZE, offset: items.length, q: debounced })
     if (request !== latestRequest.current) return
     setLoadingMore(false)
     if (!result.ok) {
+      setLoadMoreFailed(true)
       setNotice(`No se pudieron cargar más canciones: ${result.error}`)
       return
     }
     setItems((current) => [...current, ...result.data.tracks])
     setTotal(result.data.total)
     setKeptBytes(result.data.kept_bytes)
+  }
+
+  const autoLoading = status === "ready" && !loadingMore && !loadMoreFailed && shouldAutoLoad(view, items.length, total)
+  useEffect(() => {
+    if (autoLoading) void loadMore()
+    // loadMore reads the latest items; re-running on items.length chains the pages one at a time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoLoading, items.length])
+
+  const changeQuery = (value: string) => {
+    setQuery(value)
+    setGroupFilter(null)
+  }
+
+  const clearSearch = () => {
+    changeQuery("")
+    setDebounced("")
+  }
+
+  const openGroup = (by: GroupFilter["by"], key: string) => {
+    setGroupFilter({ by, key })
+    setView("songs")
   }
 
   const toggleKept = async (track: LibraryTrack) => {
@@ -144,31 +178,24 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
     setNotice(`Eliminada «${track.title ?? "Sin título"}»`)
   }
 
-  const searching = debounced.trim() !== ""
+  const songs = visibleTracks(items, sort, groupFilter)
+  const groupFilterTitle = groupFilter ? (groupTracks(items, groupFilter.by).find((g) => g.key === groupFilter.key)?.title ?? null) : null
+  const groupView = view === "albums" ? "album" : view === "artists" ? "artist" : null
+  const progressLabel = groupView ? loadProgressLabel(items.length, total) : null
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="sm:w-80">
-          <label htmlFor="library-search" className="mb-1.5 block text-base font-bold text-foreground">
-            Buscar en la biblioteca
-          </label>
-          <input
-            id="library-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Título o artista"
-            autoComplete="off"
-            className="min-h-12 w-full rounded-2xl border-2 border-mode bg-background px-4 text-foreground shadow-[3px_3px_0_var(--mode)] placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          />
-        </div>
-        {status === "ready" && (
-          <p className="text-sm text-muted-foreground">
-            {total} {total === 1 ? "canción" : "canciones"} · conservadas: {formatBytes(keptBytes)}
-          </p>
-        )}
-      </div>
+      <LibraryToolbar
+        query={query}
+        onQueryChange={changeQuery}
+        view={view}
+        onViewChange={setView}
+        sort={sort}
+        onSortChange={setSort}
+        summary={status === "ready" ? summaryLabel(total, keptBytes) : ""}
+        groupFilterLabel={groupFilterTitle}
+        onClearGroupFilter={() => setGroupFilter(null)}
+      />
 
       <p role="status" aria-live="polite" className="sr-only">
         {notice}
@@ -201,8 +228,13 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
       {status === "ready" && items.length === 0 && (
         <div className="py-8 text-center text-muted-foreground">
           <EmptyCassette />
-          {searching ? (
-            <p>Sin resultados para «{debounced.trim()}».</p>
+          {query.trim() !== "" ? (
+            <>
+              <p>Sin resultados para «{query.trim()}».</p>
+              <button type="button" onClick={clearSearch} className="mt-5 min-h-11 rounded-full border-2 border-mode px-6 font-bold text-mode hover:bg-mode hover:text-mode-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                Borrar búsqueda
+              </button>
+            </>
           ) : (
             <>
               <p className="text-base text-foreground">Aún no hay canciones en tu biblioteca.</p>
@@ -214,17 +246,45 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
         </div>
       )}
 
-      {status === "ready" && items.length > 0 && (
+      {status === "ready" && items.length > 0 && groupView && (
+        <ul aria-label={view === "albums" ? "Álbumes" : "Artistas"} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {groupTracks(items, groupView).map((group) => (
+            <li key={group.key} className="lift flex flex-col rounded-2xl border-2 border-surface-border bg-card">
+              <button type="button" onClick={() => openGroup(groupView, group.key)} className="block min-w-0 rounded-2xl p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-foreground">{group.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">{group.subtitle}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {status === "ready" && groupView && (
+        <>
+          <p aria-live="polite" className="text-center text-sm text-muted-foreground">
+            {progressLabel}
+          </p>
+          {loadMoreFailed && (
+            <div className="text-center">
+              <button type="button" onClick={() => void loadMore()} className="min-h-11 rounded-full bg-tomato px-5 font-bold text-plum hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                Reintentar
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {status === "ready" && items.length > 0 && !groupView && (
         <>
           <ul aria-label="Canciones" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {items.map((track, index) => {
+            {songs.map((track, index) => {
               const row = trackRow(track)
               const isCurrent = player.track?.id === track.id
               return (
                 <li key={track.id} className={`lift flex flex-col rounded-2xl border-2 bg-card ${isCurrent ? "border-sun shadow-[4px_4px_0_var(--sun)]" : "border-surface-border"}`}>
                   <button
                     type="button"
-                    onClick={() => player.playTracks(items, index)}
+                    onClick={() => player.playTracks(songs, index)}
                     aria-current={isCurrent ? "true" : undefined}
                     className="relative block min-w-0 rounded-2xl p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
