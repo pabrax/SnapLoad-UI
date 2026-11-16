@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { AudioLines, Bookmark, BookmarkCheck, Copy, Music2, Trash2 } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,11 +12,13 @@ import {
   AlertDialogTitle,
 } from "@/src/components/ui/alert-dialog"
 import { listDuplicates, listTracks, removeTrack, setKept } from "@/src/lib/library-client"
-import { duplicateIds, groupTracks, trackRow } from "@/src/lib/library-view"
+import { duplicateIds, groupTracks } from "@/src/lib/library-view"
 import type { SortKey } from "@/src/lib/library-view"
 import { loadProgressLabel, shouldAutoLoad, summaryLabel, visibleTracks } from "@/src/lib/library-state"
 import type { GroupFilter, LibraryView } from "@/src/lib/library-state"
+import GroupCard from "@/src/components/features/library/GroupCard"
 import LibraryToolbar from "@/src/components/features/library/LibraryToolbar"
+import TrackRowItem from "@/src/components/features/library/TrackRowItem"
 import type { LibraryTrack } from "@/src/types/api"
 import { usePlayer } from "@/src/components/features/player/PlayerProvider"
 
@@ -32,13 +33,6 @@ interface LibraryPanelProps {
   // Text the search starts with (e.g. coming from the "already in your library" card)
   initialQuery?: string
 }
-
-const actionButton =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-plum-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-
-// Covers without art get a colored tile; the color is derived from the id so it stays stable between renders.
-const TILE_COLORS = ["bg-coral", "bg-violet", "bg-sun", "bg-mint"]
-const tileColor = (id: string) => TILE_COLORS[[...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % TILE_COLORS.length]
 
 /** Cassette drawn inline (no asset to load); colors come from tokens. */
 function EmptyCassette() {
@@ -247,14 +241,9 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
       )}
 
       {status === "ready" && items.length > 0 && groupView && (
-        <ul aria-label={view === "albums" ? "Álbumes" : "Artistas"} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <ul aria-label={view === "albums" ? "Álbumes" : "Artistas"} className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {groupTracks(items, groupView).map((group) => (
-            <li key={group.key} className="lift flex flex-col rounded-2xl border-2 border-surface-border bg-card">
-              <button type="button" onClick={() => openGroup(groupView, group.key)} className="block min-w-0 rounded-2xl p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-foreground">{group.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{group.subtitle}</span>
-              </button>
-            </li>
+            <GroupCard key={group.key} group={group} onOpen={() => openGroup(groupView, group.key)} onPlay={() => player.playTracks(group.tracks, 0)} />
           ))}
         </ul>
       )}
@@ -276,76 +265,30 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
 
       {status === "ready" && items.length > 0 && !groupView && (
         <>
-          <ul aria-label="Canciones" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {songs.map((track, index) => {
-              const row = trackRow(track)
-              const isCurrent = player.track?.id === track.id
-              return (
-                <li key={track.id} className={`lift flex flex-col rounded-2xl border-2 bg-card ${isCurrent ? "border-sun shadow-[4px_4px_0_var(--sun)]" : "border-surface-border"}`}>
-                  <button
-                    type="button"
-                    onClick={() => player.playTracks(songs, index)}
-                    aria-current={isCurrent ? "true" : undefined}
-                    className="relative block min-w-0 rounded-2xl p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <span className="relative mb-2 block aspect-square overflow-hidden rounded-xl border-2 border-plum">
-                      {row.coverUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={row.coverUrl} alt="" width={200} height={200} loading="lazy" className="size-full bg-plum-raised object-cover" />
-                      ) : (
-                        <span aria-hidden="true" className={`flex size-full items-center justify-center ${tileColor(track.id)}`}>
-                          <Music2 className="size-1/3 text-plum" />
-                        </span>
-                      )}
-                      {isCurrent && (
-                        <span aria-hidden="true" className="absolute left-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-sun text-plum">
-                          <AudioLines className="size-4" />
-                        </span>
-                      )}
-                    </span>
-                    {/* The accessible name is built from the visible text (WCAG 2.5.3): "Reproducir Title Artist 3:35" */}
-                    <span className="sr-only">Reproducir </span>
-                    <span className={`line-clamp-2 break-words px-1 text-sm font-bold leading-snug ${isCurrent ? "text-sun" : "text-foreground"}`}>{row.title}</span>
-                    <span className="block truncate px-1 text-xs text-muted-foreground">{row.artist}</span>
-                    <span className="absolute right-3.5 top-3.5 rounded-full bg-plum/85 px-2 py-0.5 text-xs font-semibold tabular-nums text-cassette">{row.duration}</span>
-                  </button>
-                  <div className="mt-auto px-1.5 pb-1.5">
-                    {(row.quality || duplicates.has(track.id)) && (
-                      <div className="flex flex-wrap gap-1 px-1 pb-1">
-                        {row.quality && (
-                          <span title={row.qualityNote ?? undefined} className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold tabular-nums ${row.qualityNote ? "border-sun text-sun" : "border-surface-border text-muted-foreground"}`}>
-                            {row.quality}
-                            {row.qualityNote && <span className="sr-only">. {row.qualityNote}</span>}
-                          </span>
-                        )}
-                        {duplicates.has(track.id) && (
-                          <span title="Parece la misma canción que otra de tu biblioteca. No se borra nada solo." className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-coral px-2 py-0.5 text-xs font-semibold text-coral">
-                            <Copy aria-hidden="true" className="size-3 shrink-0" />
-                            Posible duplicado
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <div className="flex justify-end gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => void toggleKept(track)}
-                        aria-pressed={track.kept}
-                        aria-label={`Conservar ${row.title}`}
-                        title={track.kept ? "Conservada: no se elimina sola" : "Se eliminará con la limpieza automática"}
-                        className={`${actionButton} ${track.kept ? "text-sun" : ""}`}
-                      >
-                        {track.kept ? <BookmarkCheck aria-hidden="true" className="size-5" /> : <Bookmark aria-hidden="true" className="size-5" />}
-                      </button>
-                      <button type="button" onClick={() => setPendingDelete(track)} aria-label={`Eliminar ${row.title}`} className={`${actionButton} hover:text-tomato`}>
-                        <Trash2 aria-hidden="true" className="size-5" />
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="overflow-hidden rounded-2xl border-2 border-surface-border bg-card">
+            <div role="presentation" className="hidden grid-cols-[48px_40px_minmax(0,2fr)_minmax(0,1fr)_auto_auto_auto] gap-x-3 border-b border-surface-border px-3 py-2 text-xs font-semibold text-muted-foreground md:grid">
+              <span className="col-start-1 text-center">#</span>
+              <span className="col-start-3">Título</span>
+              <span className="col-start-4">Álbum</span>
+              <span className="col-start-5">Calidad</span>
+              <span className="col-start-6">Duración</span>
+              <span className="col-start-7 w-[5.5rem]" />
+            </div>
+            <ul role="list" aria-label="Canciones" className="divide-y divide-surface-border">
+              {songs.map((track, index) => (
+                <TrackRowItem
+                  key={track.id}
+                  track={track}
+                  index={index}
+                  isCurrent={player.track?.id === track.id}
+                  isDuplicate={duplicates.has(track.id)}
+                  onPlay={() => player.playTracks(songs, index)}
+                  onToggleKeep={() => void toggleKept(track)}
+                  onDelete={() => setPendingDelete(track)}
+                />
+              ))}
+            </ul>
+          </div>
 
           {items.length < total && (
             <div className="text-center">
