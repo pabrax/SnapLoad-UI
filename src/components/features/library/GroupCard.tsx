@@ -23,13 +23,13 @@ export default function GroupCard({ group, onOpen, onPlay }: GroupCardProps) {
           )}
         </span>
         <span className="line-clamp-2 break-words text-sm font-bold leading-snug text-foreground">{group.title}</span>
-        <span data-group-subtitle className="block break-words text-xs text-muted-foreground">{group.subtitle}</span>
+        <span data-group-subtitle className="block text-balance break-words text-xs text-muted-foreground">{group.subtitle}</span>
       </button>
       <button
         type="button"
         onClick={onPlay}
         aria-label={`Reproducir ${group.title}`}
-        className="absolute right-5 top-5 flex size-11 items-center justify-center rounded-full bg-sun text-plum opacity-100 shadow-[2px_2px_0_var(--cassette)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+        className="absolute right-5 top-5 flex size-11 items-center justify-center rounded-full border-2 border-plum bg-sun text-plum opacity-100 shadow-[2px_2px_0_var(--cassette)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
       >
         <Play aria-hidden="true" className="size-5" />
       </button>

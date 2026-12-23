@@ -51,6 +51,32 @@ function EmptyCassette() {
   )
 }
 
+/** Placeholder shaped like the content being loaded: song rows or album/artist cards. */
+function LoadingSkeleton({ view }: { view: LibraryView }) {
+  if (view !== "songs") {
+    return (
+      <div aria-hidden="true" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="shimmer aspect-square rounded-2xl bg-plum-raised" />
+        ))}
+      </div>
+    )
+  }
+  return (
+    <div aria-hidden="true" className="divide-y divide-surface-border overflow-hidden rounded-2xl border-2 border-surface-border bg-card">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="flex items-center gap-3 px-3 py-2">
+          <div className="shimmer size-10 shrink-0 rounded-md bg-plum-raised" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="shimmer h-3 w-2/5 rounded-full bg-plum-raised" />
+            <div className="shimmer h-3 w-1/4 rounded-full bg-plum-raised" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: LibraryPanelProps) {
   const player = usePlayer()
   // Tracks and their kept size change together, so they live in one state to keep updates consistent
@@ -217,7 +243,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   )
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 md:space-y-5">
       <LibraryToolbar
         query={query}
         onQueryChange={changeQuery}
@@ -239,11 +265,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
           <p role="status" className="py-2 text-center text-muted-foreground">
             Cargando biblioteca…
           </p>
-          <div aria-hidden="true" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="shimmer aspect-square rounded-2xl bg-plum-raised" />
-            ))}
-          </div>
+          <LoadingSkeleton view={view} />
         </div>
       )}
 

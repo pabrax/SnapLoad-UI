@@ -2,7 +2,7 @@
 
 import { useRef } from "react"
 import type { KeyboardEvent } from "react"
-import { X } from "lucide-react"
+import { ChevronDown, X } from "lucide-react"
 import { nextRadioIndex } from "@/src/lib/library-state"
 import type { LibraryView } from "@/src/lib/library-state"
 import type { SortKey } from "@/src/lib/library-view"
@@ -54,15 +54,15 @@ export default function LibraryToolbar({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 lg:space-y-4">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-2xl font-bold text-foreground">Tu biblioteca</h2>
         {summary && <p className="text-sm text-muted-foreground">{summary}</p>}
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-end">
-        <div className="min-w-0 md:flex-1">
-          <label htmlFor="library-search" className="mb-1.5 block text-base font-bold text-foreground">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:gap-3">
+        <div className="min-w-0 lg:flex-1">
+          <label htmlFor="library-search" className="mb-1 block text-sm font-bold text-foreground lg:mb-1.5">
             Buscar en la biblioteca
           </label>
           <input
@@ -72,11 +72,11 @@ export default function LibraryToolbar({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Título o artista"
             autoComplete="off"
-            className="min-h-12 w-full rounded-2xl border-2 border-mode bg-background px-4 text-foreground shadow-[3px_3px_0_var(--mode)] placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="h-11 w-full rounded-2xl border-2 border-mode bg-background px-4 text-foreground shadow-[3px_3px_0_var(--mode)] placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           />
         </div>
 
-        <div role="radiogroup" aria-label="Vista" className="flex flex-wrap gap-1.5 md:shrink-0 md:gap-2">
+        <div role="radiogroup" aria-label="Vista" className="flex flex-wrap gap-1 md:gap-2 lg:shrink-0">
           {VIEWS.map(({ value, label }, index) => {
             const selected = view === value
             return (
@@ -91,7 +91,7 @@ export default function LibraryToolbar({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onViewChange(value)}
                 onKeyDown={(event) => moveView(event, index)}
-                className={`min-h-11 rounded-full border-2 border-mode px-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:px-5 ${selected ? "bg-mode text-mode-ink" : "text-mode hover:bg-mode hover:text-mode-ink"}`}
+                className={`min-h-11 flex-1 rounded-full border-2 border-mode px-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex-none md:px-5 md:text-base ${selected ? "bg-mode text-mode-ink" : "text-mode hover:bg-mode hover:text-mode-ink"}`}
               >
                 {label}
               </button>
@@ -99,22 +99,25 @@ export default function LibraryToolbar({
           })}
         </div>
 
-        <div className="md:shrink-0">
-          <label htmlFor="library-sort" className="mb-1.5 block text-base font-bold text-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:block lg:shrink-0">
+          <label htmlFor="library-sort" className="shrink-0 text-sm font-bold text-foreground lg:mb-1.5 lg:block">
             Ordenar por
           </label>
-          <select
-            id="library-sort"
-            value={sort}
-            onChange={(e) => onSortChange(e.target.value as SortKey)}
-            className="min-h-11 rounded-full border-2 border-mode bg-background px-4 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {SORT_OPTIONS.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <div className="relative min-w-36 flex-1 md:flex-none">
+            <select
+              id="library-sort"
+              value={sort}
+              onChange={(e) => onSortChange(e.target.value as SortKey)}
+              className="h-11 w-full cursor-pointer appearance-none rounded-full border-2 border-mode bg-background pl-4 pr-10 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {SORT_OPTIONS.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-mode" />
+          </div>
         </div>
       </div>
 
