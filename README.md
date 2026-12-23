@@ -71,8 +71,8 @@ This will install and run both the web interface and the API together. **[See fu
 
 ### Prerequisites
 
-- Node.js 18+
-- pnpm (recommended) or npm
+- Node.js 20.9+
+- npm
 - **Backend API** running (see [snapLoad-API](https://github.com/pabrax/SnapLoad/tree/main/snapLoad-API))
 
 ### Installation
@@ -83,14 +83,14 @@ git clone https://github.com/pabrax/SnapLoad.git
 cd SnapLoad/snapLoad-UI
 
 # Install dependencies
-pnpm install
+npm install
 
 # Configure backend URL
 cp .env.local.example .env.local
 # Edit NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 
 # Run development server
-pnpm dev
+npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -98,16 +98,6 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ---
 
 ## 📦 Installation
-
-### Using pnpm (Recommended)
-
-```bash
-# Install pnpm if not already installed
-npm install -g pnpm
-
-# Install dependencies
-pnpm install
-```
 
 ### Using npm
 
@@ -226,7 +216,7 @@ PORT=3000
 ### Docker Configuration Details
 
 **Multi-stage Dockerfile:**
-- **Stage 1**: Install dependencies with pnpm
+- **Stage 1**: Install dependencies with npm
 - **Stage 2**: Build Next.js app with standalone output
 - **Stage 3**: Minimal runtime (node:20-alpine, ~150MB final image)
 
@@ -288,7 +278,7 @@ snapLoad-UI/
 ├── tsconfig.json             # TypeScript configuration
 ├── next.config.mjs           # Next.js configuration
 ├── package.json
-└── pnpm-lock.yaml
+└── package-lock.json
 ```
 
 ### Key Directories
@@ -308,7 +298,7 @@ snapLoad-UI/
 
 ```bash
 # Start dev server
-pnpm dev
+npm run dev
 
 # Server runs on http://localhost:3000
 ```
@@ -316,17 +306,17 @@ pnpm dev
 ### Available Scripts
 
 ```bash
-pnpm dev          # Start development server
-pnpm build        # Build for production
-pnpm start        # Start production server
-pnpm lint         # Run ESLint
-pnpm type-check   # Run TypeScript compiler check
+npm run dev # Start development server
+npm run build # Build for production
+npm start # Start production server
+npm run lint # Run ESLint
+npx tsc --noEmit # Run TypeScript compiler check
 ```
 
 ### Development Workflow
 
 1. **Start Backend**: Ensure the backend API is running on port 8000
-2. **Start Frontend**: Run `pnpm dev` 
+2. **Start Frontend**: Run `npm run dev` 
 3. **Check Connection**: You should see a green "Backend: Connected" indicator
 4. **Make Changes**: Hot reload is enabled for instant feedback
 
@@ -347,7 +337,7 @@ pnpx shadcn@latest add dropdown-menu
 
 ```bash
 # Create production build
-pnpm build
+npm run build
 
 # Output will be in .next/ directory
 ```
@@ -356,7 +346,7 @@ pnpm build
 
 ```bash
 # Start production server
-pnpm start
+npm start
 
 # Server runs on http://localhost:3000
 ```
@@ -399,7 +389,7 @@ docker run -p 3000:3000 \
 # Add to next.config.mjs:
 # output: 'export'
 
-pnpm build
+npm run build
 # Static files will be in out/ directory
 ```
 
@@ -479,12 +469,12 @@ The app automatically:
 
 ### Build Errors
 
-**Problem**: `pnpm build` fails
+**Problem**: `npm run build` fails
 
 **Solutions:**
 1. Clear `.next` directory: `rm -rf .next`
-2. Reinstall dependencies: `rm -rf node_modules && pnpm install`
-3. Check TypeScript errors: `pnpm type-check`
+2. Reinstall dependencies: `rm -rf node_modules && npm install`
+3. Check TypeScript errors: `npx tsc --noEmit`
 4. Verify all environment variables are set
 
 ### Localhost Not Accessible on Network
@@ -494,7 +484,7 @@ The app automatically:
 **Solutions:**
 ```bash
 # Run dev server with network access
-pnpm dev --hostname 0.0.0.0
+npm run dev -- --hostname 0.0.0.0
 
 # Update backend URL to use your local IP
 NEXT_PUBLIC_BACKEND_URL=http://192.168.1.xxx:8000
@@ -513,7 +503,7 @@ uv run python main.py
 
 # 2. Start frontend (in snapLoad-UI directory)
 cd ../snapLoad-UI
-pnpm dev
+npm run dev
 
 # 3. Test scenarios:
 # - Audio download (YouTube video)

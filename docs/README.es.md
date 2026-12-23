@@ -59,8 +59,8 @@
 
 ### Requisitos Previos
 
-- Node.js 18+
-- pnpm (recomendado) o npm
+- Node.js 20.9+
+- npm
 - **API Backend** en ejecución (ver [snapLoad-API](https://github.com/pabrax/SnapLoad/tree/main/snapLoad-API))
 
 ### Instalación
@@ -71,14 +71,14 @@ git clone https://github.com/pabrax/SnapLoad.git
 cd SnapLoad/snapLoad-UI
 
 # Instalar dependencias
-pnpm install
+npm install
 
 # Configurar URL del backend
 cp .env.local.example .env.local
 # Editar NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 
 # Ejecutar servidor de desarrollo
-pnpm dev
+npm run dev
 ```
 
 Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
@@ -86,16 +86,6 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 ---
 
 ## 📦 Instalación
-
-### Usando pnpm (Recomendado)
-
-```bash
-# Instalar pnpm si no está instalado
-npm install -g pnpm
-
-# Instalar dependencias
-pnpm install
-```
 
 ### Usando npm
 
@@ -214,7 +204,7 @@ PORT=3000
 ### Detalles de Configuración Docker
 
 **Dockerfile Multi-Etapa:**
-- **Etapa 1**: Instalar dependencias con pnpm
+- **Etapa 1**: Instalar dependencias con npm
 - **Etapa 2**: Construir app Next.js con salida standalone
 - **Etapa 3**: Runtime mínimo (node:20-alpine, imagen final ~150MB)
 
@@ -266,7 +256,7 @@ snapLoad-UI/
 
 ```bash
 # Iniciar servidor de desarrollo
-pnpm dev
+npm run dev
 
 # El servidor se ejecuta en http://localhost:3000
 ```
@@ -274,17 +264,17 @@ pnpm dev
 ### Scripts Disponibles
 
 ```bash
-pnpm dev          # Iniciar servidor de desarrollo
-pnpm build        # Construir para producción
-pnpm start        # Iniciar servidor de producción
-pnpm lint         # Ejecutar ESLint
-pnpm type-check   # Ejecutar verificación del compilador TypeScript
+npm run dev # Iniciar servidor de desarrollo
+npm run build # Construir para producción
+npm start # Iniciar servidor de producción
+npm run lint # Ejecutar ESLint
+npx tsc --noEmit # Ejecutar verificación del compilador TypeScript
 ```
 
 ### Flujo de Trabajo de Desarrollo
 
 1. **Iniciar Backend**: Asegúrate de que la API backend esté ejecutándose en el puerto 8000
-2. **Iniciar Frontend**: Ejecuta `pnpm dev`
+2. **Iniciar Frontend**: Ejecuta `npm run dev`
 3. **Verificar Conexión**: Deberías ver un indicador verde "Backend: Conectado"
 4. **Hacer Cambios**: Hot reload está habilitado para feedback instantáneo
 
@@ -305,7 +295,7 @@ pnpx shadcn@latest add dropdown-menu
 
 ```bash
 # Crear construcción de producción
-pnpm build
+npm run build
 
 # La salida estará en el directorio .next/
 ```
@@ -314,7 +304,7 @@ pnpm build
 
 ```bash
 # Iniciar servidor de producción
-pnpm start
+npm start
 
 # El servidor se ejecuta en http://localhost:3000
 ```
@@ -428,12 +418,12 @@ La aplicación automáticamente:
 
 ### Errores de Construcción
 
-**Problema**: `pnpm build` falla
+**Problema**: `npm run build` falla
 
 **Soluciones:**
 1. Limpiar directorio `.next`: `rm -rf .next`
-2. Reinstalar dependencias: `rm -rf node_modules && pnpm install`
-3. Verificar errores de TypeScript: `pnpm type-check`
+2. Reinstalar dependencias: `rm -rf node_modules && npm install`
+3. Verificar errores de TypeScript: `npx tsc --noEmit`
 4. Verificar que todas las variables de entorno estén configuradas
 
 ---
