@@ -44,7 +44,7 @@ export default function MusicDownloader() {
   const isDialogOpen = backendStatus === 'disconnected' && !dialogDismissed
 
   return (
-    <main id="contenido" tabIndex={-1} data-mode={tab} className="backdrop relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 max-[389px]:px-3 md:p-8">
+    <main id="contenido" tabIndex={-1} data-mode={tab} className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 max-[389px]:px-3 md:p-8">
       {isDialogOpen && (
         <BackendDisconnectedDialog open onOpenChange={() => setDialogDismissed(true)} />
       )}

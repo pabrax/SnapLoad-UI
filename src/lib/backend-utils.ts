@@ -97,13 +97,6 @@ export const DOWNLOAD_SOURCE_LABELS: Record<DownloadSource, string> = {
   [DOWNLOAD_SOURCE.YOUTUBE_VIDEO]: "YouTube (Video)",
 }
 
-export const DOWNLOAD_SOURCE_COLORS: Record<DownloadSource, string> = {
-  [DOWNLOAD_SOURCE.SPOTIFY]: "text-green-600",
-  [DOWNLOAD_SOURCE.YOUTUBE]: "text-red-600",
-  [DOWNLOAD_SOURCE.YOUTUBE_AUDIO]: "text-red-500",
-  [DOWNLOAD_SOURCE.YOUTUBE_VIDEO]: "text-red-700",
-}
-
 export function formatFileSize(bytes: number | undefined): string {
   if (!bytes || bytes === 0) return "0 B"
   

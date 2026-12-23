@@ -38,6 +38,5 @@ export {
   MEDIA_TYPE_LABELS,
   MEDIA_TYPE_ICONS,
   DOWNLOAD_SOURCE_LABELS,
-  DOWNLOAD_SOURCE_COLORS,
   formatFileSize, // @deprecated - Use FILE_MESSAGES.SIZE from messages instead
 } from "@/src/lib/backend-utils"

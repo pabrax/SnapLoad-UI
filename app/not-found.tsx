@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export default function NotFound() {
   return (
-    <main id="contenido" tabIndex={-1} data-mode="audio" className="backdrop flex min-h-screen items-center justify-center p-6">
+    <main id="contenido" tabIndex={-1} data-mode="audio" className="flex min-h-screen items-center justify-center p-6">
       <div className="text-center">
         <p aria-hidden="true" className="font-display text-7xl leading-none text-mode md:text-9xl">404</p>
         <h1 className="mt-4 text-2xl font-bold text-foreground">Página no encontrada</h1>
