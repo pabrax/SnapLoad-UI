@@ -10,8 +10,8 @@ export default function VideoPage() {
   const { backendStatus } = useBackendHealth()
 
   return (
-    <main id="contenido" tabIndex={-1} data-mode="video" className="backdrop relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 md:p-8">
-      <div className="relative z-10 w-full max-w-4xl px-4 md:px-6">
+    <main id="contenido" tabIndex={-1} data-mode="video" className="backdrop relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-6 max-[389px]:px-3 md:p-8">
+      <div className="relative z-10 w-full max-w-4xl px-4 max-[389px]:px-0 md:px-6">
         <nav aria-label="Navegación" className="mb-6">
           <Link
             href="/"
