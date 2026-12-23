@@ -218,7 +218,7 @@ PORT=3000
 **Multi-stage Dockerfile:**
 - **Stage 1**: Install dependencies with npm
 - **Stage 2**: Build Next.js app with standalone output
-- **Stage 3**: Minimal runtime (node:20-alpine, ~150MB final image)
+- **Stage 3**: Minimal runtime (node:20-slim, ~150MB final image)
 
 **Key Features:**
 - Non-root user (`nextjs`) for security
@@ -324,9 +324,9 @@ npx tsc --noEmit # Run TypeScript compiler check
 
 ```bash
 # Add a shadcn/ui component
-pnpx shadcn@latest add button
-pnpx shadcn@latest add dialog
-pnpx shadcn@latest add dropdown-menu
+npx shadcn@latest add button
+npx shadcn@latest add dialog
+npx shadcn@latest add dropdown-menu
 ```
 
 ---

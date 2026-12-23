@@ -206,7 +206,7 @@ PORT=3000
 **Dockerfile Multi-Etapa:**
 - **Etapa 1**: Instalar dependencias con npm
 - **Etapa 2**: Construir app Next.js con salida standalone
-- **Etapa 3**: Runtime mínimo (node:20-alpine, imagen final ~150MB)
+- **Etapa 3**: Runtime mínimo (node:20-slim, imagen final ~150MB)
 
 **Características Clave:**
 - Usuario sin privilegios de root (`nextjs`) para seguridad
@@ -282,9 +282,9 @@ npx tsc --noEmit # Ejecutar verificación del compilador TypeScript
 
 ```bash
 # Agregar un componente de shadcn/ui
-pnpx shadcn@latest add button
-pnpx shadcn@latest add dialog
-pnpx shadcn@latest add dropdown-menu
+npx shadcn@latest add button
+npx shadcn@latest add dialog
+npx shadcn@latest add dropdown-menu
 ```
 
 ---
