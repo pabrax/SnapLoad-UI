@@ -18,7 +18,7 @@ interface DownloadSuccessProps {
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full border border-mint/60 px-2.5 py-0.5 text-xs font-semibold text-mint">{children}</span>
+  return <span className="rounded-full border border-success/60 px-2.5 py-0.5 text-xs font-semibold text-success">{children}</span>
 }
 
 export function DownloadSuccess({ 
@@ -45,11 +45,11 @@ export function DownloadSuccess({
   if (isSingleFile) {
     // Canción individual
     return (
-      <div ref={ref} role="status" className="mt-5 rounded-2xl border-2 border-mint bg-mint/10 p-4">
+      <div ref={ref} role="status" className="mt-5 rounded-2xl border-2 border-success bg-success/10 p-4">
         <div className="flex items-start gap-3">
           <SuccessBurst />
           <div className="flex-1">
-            <p className="text-base font-bold text-mint mb-1">{DOWNLOAD_MESSAGES.SUCCESS.AUDIO_SINGLE}</p>
+            <p className="text-base font-bold text-success mb-1">{DOWNLOAD_MESSAGES.SUCCESS.AUDIO_SINGLE}</p>
             <p className="text-sm text-muted-foreground mb-2">
               {fileDownloaded 
                 ? DOWNLOAD_MESSAGES.SUCCESS.AUTO_DOWNLOAD
@@ -88,7 +88,7 @@ export function DownloadSuccess({
                           variant="ghost"
                           onClick={() => handleDownloadSingleFile(f.name)}
                           aria-label={`Descargar ${f.name}`}
-                          className="min-h-11 rounded-full text-mint hover:text-mint"
+                          className="min-h-11 rounded-full text-foreground hover:text-mode"
                         >
                           Descargar
                         </Button>
@@ -111,11 +111,11 @@ export function DownloadSuccess({
   }
 
   return (
-    <div ref={ref} role="status" className="mt-5 rounded-2xl border-2 border-mint bg-mint/10 p-4 space-y-3">
+    <div ref={ref} role="status" className="mt-5 rounded-2xl border-2 border-success bg-success/10 p-4 space-y-3">
       <div className="flex items-start gap-3">
         <SuccessBurst />
         <div className="flex-1">
-          <p className="text-base font-bold text-mint mb-1">¡Descarga exitosa!</p>
+          <p className="text-base font-bold text-success mb-1">¡Descarga exitosa!</p>
           <p className="text-sm text-muted-foreground mb-2">
             Se produjeron varios archivos. Descarga el ZIP o archivos individuales.
           </p>

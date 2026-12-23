@@ -65,7 +65,7 @@ export function FileDownloadActions({
                     variant="ghost"
                     onClick={() => handleDownloadFile(file.name)}
                     aria-label={`Descargar ${file.name}`}
-                    className="min-h-11 rounded-full text-mint hover:text-mint"
+                    className="min-h-11 rounded-full text-foreground hover:text-mode"
                   >
                     Descargar
                   </Button>
@@ -81,7 +81,7 @@ export function FileDownloadActions({
           type="button"
           size="sm"
           variant="outline"
-          className="min-h-11 rounded-full border-2 border-mint text-mint hover:bg-mint hover:text-plum"
+          className="min-h-11 rounded-full border-2 border-input text-foreground hover:border-mode hover:text-mode"
           onClick={handleDownloadZip}
         >
           Descargar ZIP
@@ -91,7 +91,7 @@ export function FileDownloadActions({
           type="button"
           size="sm"
           variant="outline"
-          className="min-h-11 rounded-full border-2 border-mint text-mint hover:bg-mint hover:text-plum"
+          className="min-h-11 rounded-full border-2 border-input text-foreground hover:border-mode hover:text-mode"
           onClick={handleDownloadAll}
         >
           Descargar todo

@@ -14,11 +14,11 @@ export function VideoDownloadSuccess({ files, jobId, onClean }: VideoDownloadSuc
   if (!files.length) return null
 
   return (
-    <div ref={ref} role="status" className="mt-5 space-y-3 rounded-2xl border-2 border-mint bg-mint/10 p-4">
+    <div ref={ref} role="status" className="mt-5 space-y-3 rounded-2xl border-2 border-success bg-success/10 p-4">
       <div className="flex items-start gap-3">
         <SuccessBurst />
         <div className="flex-1">
-          <p className="text-base font-bold text-mint mb-1">¡Descarga de video lista!</p>
+          <p className="text-base font-bold text-success mb-1">¡Descarga de video lista!</p>
           <p className="text-sm text-muted-foreground mb-2">
             Se produjeron archivos. Descarga el ZIP o archivos individuales.
           </p>

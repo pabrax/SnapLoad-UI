@@ -34,19 +34,19 @@ interface LibraryPanelProps {
   initialQuery?: string
 }
 
-/** Cassette drawn inline (no asset to load); colors come from tokens. */
-function EmptyCassette() {
+/** Empty-library drawing, inline (no asset to load); colors come from tokens. */
+function EmptyLibraryArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 160 110" className="mx-auto mb-4 h-28 w-40">
-      <rect x="6" y="10" width="148" height="90" rx="14" className="fill-plum-raised stroke-cassette" strokeWidth="3" />
-      <rect x="22" y="22" width="116" height="38" rx="8" className="fill-cassette" />
-      <rect x="30" y="30" width="60" height="6" rx="3" className="fill-coral" />
-      <rect x="30" y="42" width="42" height="6" rx="3" className="fill-sun" />
-      <circle cx="52" cy="78" r="12" className="fill-plum stroke-cassette" strokeWidth="3" />
-      <circle cx="108" cy="78" r="12" className="fill-plum stroke-cassette" strokeWidth="3" />
-      <circle cx="52" cy="78" r="4" className="fill-mint" />
-      <circle cx="108" cy="78" r="4" className="fill-mint" />
-      <rect x="66" y="70" width="28" height="16" rx="4" className="fill-plum stroke-cassette" strokeWidth="2" />
+      <rect x="6" y="10" width="148" height="90" rx="14" className="fill-raised stroke-input" strokeWidth="3" />
+      <rect x="22" y="22" width="116" height="38" rx="8" className="fill-surface-border" />
+      <rect x="30" y="30" width="60" height="6" rx="3" className="fill-foreground" />
+      <rect x="30" y="42" width="42" height="6" rx="3" className="fill-muted-foreground" />
+      <circle cx="52" cy="78" r="12" className="fill-background stroke-input" strokeWidth="3" />
+      <circle cx="108" cy="78" r="12" className="fill-background stroke-input" strokeWidth="3" />
+      <circle cx="52" cy="78" r="4" className="fill-input" />
+      <circle cx="108" cy="78" r="4" className="fill-input" />
+      <rect x="66" y="70" width="28" height="16" rx="4" className="fill-background stroke-input" strokeWidth="2" />
     </svg>
   )
 }
@@ -57,7 +57,7 @@ function LoadingSkeleton({ view }: { view: LibraryView }) {
     return (
       <div aria-hidden="true" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="shimmer aspect-square rounded-2xl bg-plum-raised" />
+          <div key={i} className="shimmer aspect-square rounded-2xl bg-raised" />
         ))}
       </div>
     )
@@ -66,10 +66,10 @@ function LoadingSkeleton({ view }: { view: LibraryView }) {
     <div aria-hidden="true" className="divide-y divide-surface-border overflow-hidden rounded-2xl border-2 border-surface-border bg-card">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-2">
-          <div className="shimmer size-10 shrink-0 rounded-md bg-plum-raised" />
+          <div className="shimmer size-10 shrink-0 rounded-md bg-raised" />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="shimmer h-3 w-2/5 rounded-full bg-plum-raised" />
-            <div className="shimmer h-3 w-1/4 rounded-full bg-plum-raised" />
+            <div className="shimmer h-3 w-2/5 rounded-full bg-raised" />
+            <div className="shimmer h-3 w-1/4 rounded-full bg-raised" />
           </div>
         </div>
       ))}
@@ -236,7 +236,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
   const loadMoreError = (
     <div role="alert" className="text-center">
       <p className="text-foreground">No se pudieron cargar más canciones.</p>
-      <button type="button" onClick={() => void loadMore()} className="mt-2 min-h-11 rounded-full bg-tomato px-5 font-bold text-plum hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <button type="button" onClick={() => void loadMore()} className="mt-2 min-h-11 rounded-full bg-mode px-5 font-bold text-mode-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         Reintentar
       </button>
     </div>
@@ -270,10 +270,10 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
       )}
 
       {status === "error" && error && (
-        <div role="alert" className="shake-once rounded-2xl border-2 border-dashed border-tomato bg-tomato/10 p-4 text-foreground">
+        <div role="alert" className="shake-once rounded-2xl border-2 border-dashed border-destructive bg-destructive/10 p-4 text-foreground">
           <p>{error.message}</p>
           {error.retryable && (
-            <button type="button" onClick={() => void loadFirstPage()} className="mt-3 min-h-11 rounded-full bg-tomato px-5 font-bold text-plum hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <button type="button" onClick={() => void loadFirstPage()} className="mt-3 min-h-11 rounded-full bg-mode px-5 font-bold text-mode-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Reintentar
             </button>
           )}
@@ -282,18 +282,18 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
 
       {status === "ready" && items.length === 0 && (
         <div className="py-8 text-center text-muted-foreground">
-          <EmptyCassette />
+          <EmptyLibraryArt />
           {query.trim() !== "" ? (
             <>
               <p>Sin resultados para «{query.trim()}».</p>
-              <button type="button" onClick={clearSearch} className="mt-5 min-h-11 rounded-full border-2 border-mode px-6 font-bold text-mode hover:bg-mode hover:text-mode-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <button type="button" onClick={clearSearch} className="mt-5 min-h-11 rounded-full border-2 border-input px-6 font-bold text-foreground hover:border-mode hover:text-mode focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                 Borrar búsqueda
               </button>
             </>
           ) : (
             <>
               <p className="text-base text-foreground">Aún no hay canciones en tu biblioteca.</p>
-              <button type="button" onClick={onGoToDownloads} className="mt-5 min-h-11 rounded-full bg-coral px-6 font-bold text-plum shadow-[3px_3px_0_var(--cassette)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+              <button type="button" onClick={onGoToDownloads} className="mt-5 min-h-11 rounded-full bg-mode px-6 font-bold text-mode-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
                 Descargar audio
               </button>
             </>
@@ -349,7 +349,7 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
           {loadMoreFailed && loadMoreError}
           {!loadMoreFailed && items.length < total && (
             <div className="text-center">
-              <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="min-h-11 rounded-full border-2 border-mode px-6 font-bold text-mode hover:bg-mode hover:text-mode-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60">
+              <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="min-h-11 rounded-full border-2 border-input px-6 font-bold text-foreground hover:border-mode hover:text-mode focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60">
                 {loadingMore ? "Cargando…" : "Cargar más"}
               </button>
             </div>
@@ -366,8 +366,8 @@ export default function LibraryPanel({ onGoToDownloads, initialQuery = "" }: Lib
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void confirmDelete()}>Eliminar</AlertDialogAction>
+            <AlertDialogCancel className="border-input">Cancelar</AlertDialogCancel>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive hover:brightness-110" onClick={() => void confirmDelete()}>Eliminar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

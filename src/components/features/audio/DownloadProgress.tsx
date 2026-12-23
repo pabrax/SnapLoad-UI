@@ -27,7 +27,7 @@ export function DownloadProgress({ isPlaylistPolling, progressStatus }: Download
   const running = progressStatus !== "queued"
 
   return (
-    <div ref={ref} role="status" aria-live="polite" aria-busy="true" className="mt-5 rounded-2xl border-2 border-mode bg-plum-raised p-4">
+    <div ref={ref} role="status" aria-live="polite" aria-busy="true" className="mt-5 rounded-2xl border-2 border-surface-border bg-raised p-4">
       <div aria-hidden="true" className="mb-3 flex h-14 items-end justify-between gap-1">
         {BARS.map((bar, i) => (
           <span

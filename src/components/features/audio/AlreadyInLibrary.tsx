@@ -28,7 +28,7 @@ function titlePart(stem: string): string {
   return at === -1 ? stem : stem.slice(at + ARTIST_SEPARATOR.length).trim()
 }
 
-const secondaryButton = "min-h-11 rounded-full border-2 border-violet px-5 font-bold text-violet hover:bg-violet/10"
+const secondaryButton = "min-h-11 rounded-full border-2 border-input px-5 font-bold text-foreground hover:border-mode hover:text-mode"
 
 export function AlreadyInLibrary({ files, jobId, onOpenLibrary, onClean }: AlreadyInLibraryProps) {
   const ref = useScrollIntoView<HTMLDivElement>()
@@ -66,17 +66,17 @@ export function AlreadyInLibrary({ files, jobId, onOpenLibrary, onClean }: Alrea
   const row = match ? trackRow(match) : null
 
   return (
-    <div ref={ref} role="status" className="mt-5 rounded-2xl border-2 border-violet bg-violet/10 p-4">
-      <p className="mb-1 text-base font-bold text-violet">Ya estaba en tu biblioteca</p>
+    <div ref={ref} role="status" className="mt-5 rounded-2xl border-2 border-surface-border bg-raised p-4">
+      <p className="mb-1 text-base font-bold text-foreground">Ya estaba en tu biblioteca</p>
       <p className="mb-3 text-sm text-muted-foreground">No se descargó nada nuevo.</p>
 
       <div className="flex items-start gap-3">
         {match && row && (row.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={row.coverUrl} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl border-2 border-plum bg-plum-raised object-cover" />
+          <img src={row.coverUrl} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl border-2 border-background bg-raised object-cover" />
         ) : (
           <span aria-hidden="true" className={`flex size-14 shrink-0 items-center justify-center rounded-xl ${tileColor(match.id)}`}>
-            <Music2 className="size-1/2 text-plum" />
+            <Music2 className="size-1/2 text-foreground" />
           </span>
         ))}
         <div className="min-w-0 flex-1">
@@ -103,12 +103,12 @@ export function AlreadyInLibrary({ files, jobId, onOpenLibrary, onClean }: Alrea
           Ver en la biblioteca
         </Button>
         {jobId && (
-          <Button type="button" variant="ghost" onClick={handleDownloadAgain} className="min-h-11 rounded-full text-muted-foreground hover:text-foreground">
+          <Button type="button" variant="ghost" onClick={handleDownloadAgain} className="min-h-11 rounded-full text-muted-foreground hover:bg-background hover:text-foreground">
             Descargar el archivo otra vez
           </Button>
         )}
         {onClean && (
-          <Button type="button" variant="ghost" onClick={onClean} className="min-h-11 rounded-full text-muted-foreground hover:text-foreground">
+          <Button type="button" variant="ghost" onClick={onClean} className="min-h-11 rounded-full text-muted-foreground hover:bg-background hover:text-foreground">
             Limpiar
           </Button>
         )}

@@ -22,14 +22,14 @@ export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
 }
 
 export const JOB_STATUS_COLORS: Record<JobStatus, string> = {
-  [JOB_STATUS.PENDING]: "text-yellow-600",
-  [JOB_STATUS.RUNNING]: "text-blue-600",
-  [JOB_STATUS.SUCCESS]: "text-green-600",
-  [JOB_STATUS.FAILED]: "text-red-600",
-  [JOB_STATUS.CANCELLED]: "text-gray-600",
-  [JOB_STATUS.QUEUED]: "text-yellow-500",
-  [JOB_STATUS.READY]: "text-green-500",
-  [JOB_STATUS.UNKNOWN]: "text-gray-500",
+  [JOB_STATUS.PENDING]: "text-muted-foreground",
+  [JOB_STATUS.RUNNING]: "text-mode",
+  [JOB_STATUS.SUCCESS]: "text-success",
+  [JOB_STATUS.FAILED]: "text-destructive",
+  [JOB_STATUS.CANCELLED]: "text-muted-foreground",
+  [JOB_STATUS.QUEUED]: "text-muted-foreground",
+  [JOB_STATUS.READY]: "text-success",
+  [JOB_STATUS.UNKNOWN]: "text-muted-foreground",
 }
 
 export const JOB_STATUS_BADGE_VARIANTS: Record<JobStatus, "default" | "secondary" | "destructive" | "outline"> = {

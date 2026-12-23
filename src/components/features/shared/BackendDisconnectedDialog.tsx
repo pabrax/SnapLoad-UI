@@ -37,8 +37,8 @@ export function BackendDisconnectedDialog({ open, onOpenChange }: BackendDisconn
         </button>
         <AlertDialogHeader>
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-full bg-tomato/15">
-              <AlertCircle aria-hidden="true" className="w-6 h-6 text-tomato" />
+            <div className="p-2 rounded-full bg-destructive/15">
+              <AlertCircle aria-hidden="true" className="w-6 h-6 text-destructive" />
             </div>
             <AlertDialogTitle className="font-bold text-xl text-foreground">
               Servidor Desconectado
@@ -49,7 +49,7 @@ export function BackendDisconnectedDialog({ open, onOpenChange }: BackendDisconn
               <p>
                 El servidor backend de SnapLoad no está en ejecución o no es accesible. La aplicación requiere el backend para funcionar.
               </p>
-              <div className="bg-plum-raised p-3 rounded-lg border border-surface-border">
+              <div className="bg-raised p-3 rounded-lg border border-surface-border">
                 <p className="text-sm font-medium text-foreground mb-2"><span aria-hidden="true">💡 </span>¿Quieres probarlo localmente?</p>
                 <p className="text-sm text-muted-foreground">
                   Puedes ejecutar tu propia instancia de SnapLoad en tu máquina. ¡Es gratis, open-source y fácil de configurar!
@@ -62,14 +62,14 @@ export function BackendDisconnectedDialog({ open, onOpenChange }: BackendDisconn
           <Button
             variant="outline"
             onClick={handleGoToRepo}
-            className="w-full sm:w-auto border-surface-border hover:bg-plum-raised text-foreground"
+            className="w-full sm:w-auto border-input hover:border-mode hover:bg-raised text-foreground"
           >
             <Github className="w-4 h-4 mr-2" />
             Ver Repositorio
           </Button>
           <Button
             onClick={handleLocalSetup}
-            className="w-full sm:w-auto pop-shadow-sm font-bold"
+            className="w-full sm:w-auto font-bold"
           >
             <ExternalLink className="w-4 h-4 mr-2" />
             Guía de Instalación

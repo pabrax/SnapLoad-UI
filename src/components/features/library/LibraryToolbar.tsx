@@ -72,7 +72,7 @@ export default function LibraryToolbar({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Título o artista"
             autoComplete="off"
-            className="h-11 w-full rounded-2xl border-2 border-mode bg-background px-4 text-foreground shadow-[3px_3px_0_var(--mode)] placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="h-11 w-full rounded-2xl border-2 border-input bg-background px-4 text-foreground transition-colors hover:border-mode focus-visible:border-mode placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           />
         </div>
 
@@ -91,7 +91,7 @@ export default function LibraryToolbar({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onViewChange(value)}
                 onKeyDown={(event) => moveView(event, index)}
-                className={`min-h-11 flex-1 rounded-full border-2 border-mode px-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex-none md:px-5 md:text-base ${selected ? "bg-mode text-mode-ink" : "text-mode hover:bg-mode hover:text-mode-ink"}`}
+                className={`min-h-11 flex-1 rounded-full border-2 px-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex-none md:px-5 md:text-base ${selected ? "border-mode bg-mode text-mode-ink" : "border-input text-foreground hover:border-mode hover:text-mode"}`}
               >
                 {label}
               </button>
@@ -108,7 +108,7 @@ export default function LibraryToolbar({
               id="library-sort"
               value={sort}
               onChange={(e) => onSortChange(e.target.value as SortKey)}
-              className="h-11 w-full cursor-pointer appearance-none rounded-full border-2 border-mode bg-background pl-4 pr-10 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-11 w-full cursor-pointer appearance-none rounded-full border-2 border-input bg-background pl-4 pr-10 text-foreground transition-colors hover:border-mode focus-visible:border-mode focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {SORT_OPTIONS.map(({ value, label }) => (
                 <option key={value} value={value}>
@@ -116,7 +116,7 @@ export default function LibraryToolbar({
                 </option>
               ))}
             </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-mode" />
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           </div>
         </div>
       </div>

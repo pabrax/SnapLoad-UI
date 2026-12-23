@@ -135,10 +135,10 @@ export default function VideoDownloadForm({ backendStatus }: VideoDownloadFormPr
             value={url}
             onChange={(e) => handleUrlChange(e.target.value)}
             disabled={isDownloading}
-            className={`${heroInputClass} pr-4 ${urlError ? 'border-tomato shadow-[4px_4px_0_var(--tomato)]' : ''}`}
+            className={`${heroInputClass} pr-4 ${urlError ? 'border-destructive' : ''}`}
           />
           {urlError && (
-            <p id="video-url-error" role="alert" className="text-sm text-tomato mt-1">{urlError}</p>
+            <p id="video-url-error" role="alert" className="text-sm text-destructive mt-1">{urlError}</p>
           )}
         </div>
 

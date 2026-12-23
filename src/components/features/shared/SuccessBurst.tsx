@@ -6,11 +6,11 @@ const DOTS = Array.from({ length: 10 }, (_, i) => {
   return {
     dx: Math.round(Math.cos(angle) * distance),
     dy: Math.round(Math.sin(angle) * distance),
-    color: ["bg-coral", "bg-sun", "bg-violet", "bg-mint", "bg-cassette"][i % 5],
+    color: ["bg-success", "bg-foreground"][i % 2],
   }
 })
 
-/** Check badge with a one-shot (600 ms) burst of colored dots. Reduced motion: static badge, no dots. */
+/** Check badge with a one-shot (600 ms) burst of dots. Reduced motion: static badge, no dots. */
 export function SuccessBurst() {
   return (
     <span aria-hidden="true" className="relative flex size-10 shrink-0 items-center justify-center">
@@ -21,7 +21,7 @@ export function SuccessBurst() {
           style={{ "--dx": `${dot.dx}px`, "--dy": `${dot.dy}px` } as React.CSSProperties}
         />
       ))}
-      <span className="pop-in flex size-10 items-center justify-center rounded-full bg-mint text-plum">
+      <span className="pop-in flex size-10 items-center justify-center rounded-full bg-success text-background">
         <Check className="size-6" strokeWidth={3} />
       </span>
     </span>

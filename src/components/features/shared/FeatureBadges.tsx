@@ -8,18 +8,18 @@ interface FeatureBadgesProps {
 const STATUS_VIEW: Record<string, { label: string; dot: string; chip: string }> = {
   connected: {
     label: "Servidor conectado",
-    dot: "bg-mint",
-    chip: "border-mint/50 bg-mint/10 text-mint",
+    dot: "bg-success",
+    chip: "border-success/50 bg-success/10 text-success",
   },
   disconnected: {
     label: "Servidor desconectado",
-    dot: "bg-tomato",
-    chip: "border-tomato/50 bg-tomato/10 text-tomato",
+    dot: "bg-destructive",
+    chip: "border-destructive/50 bg-destructive/10 text-destructive",
   },
   unknown: {
     label: "Verificando servidor…",
-    dot: "bg-sun animate-pulse",
-    chip: "border-sun/50 bg-sun/10 text-sun",
+    dot: "bg-muted-foreground animate-pulse",
+    chip: "border-surface-border bg-card text-muted-foreground",
   },
 }
 
@@ -45,7 +45,7 @@ export function FeatureBadges({ backendStatus = "unknown" }: FeatureBadgesProps)
         href="https://github.com/pabrax/SnapLoad"
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:bg-plum-raised hover:text-mode focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:bg-raised hover:text-mode focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Github aria-hidden="true" className="h-4 w-4" />
         GitHub

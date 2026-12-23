@@ -4,106 +4,74 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * SnapLoad "mixtape" identity. The app is dark-only (viewport colorScheme: dark), so the tokens below are
- * the single source of color: components use token classes (bg-mode, text-muted-foreground, ...), never hex.
- * Contrast (WCAG 2.2 AA, checked with a script): cassette on plum 16.9:1, coral on surface 5.3:1,
- * violet on surface 5.8:1, sun on surface 10.2:1, mint on surface 9.7:1, plum ink on every mode color >= 6:1.
+ * SnapLoad "graphite and steel" palette. The app is dark-only (viewport colorScheme: dark), so the tokens below
+ * are the single source of color: components use token classes (bg-mode, text-muted-foreground, ...), never hex.
+ * The accent marks selection, the primary action, focus and the current item; everything else stays neutral.
  */
-
-/* Registered so the mode color can transition and recolor every dependent token smoothly. */
-@property --mode {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ff5d73;
-}
-@property --mode-ink {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1b1030;
-}
-
 :root {
-  --plum: #1b1030;
-  --plum-surface: #2a1b47;
-  --plum-raised: #36245a;
-  --cassette: #fff6ec;
-  --coral: #ff5d73;
-  --violet: #9c90ff;
-  --sun: #ffc93c;
-  --mint: #5ce1c6;
-  --tomato: #ff8a3d;
+  --canvas: #13161a;
+  --surface: #1b1f25;
+  --raised: #272c34;
+  --text: #e9ebee;
+  --accent-tone: #9db7d1;
+  --accent-ink: var(--canvas);
+  --success: #8dbda6;
+  --danger: #d88f85;
+  /* Covers without art; the icon on top uses the text color. */
+  --tile-1: #50647a;
+  --tile-2: #5f6470;
+  --tile-3: #4b6b70;
+  --tile-4: #6b6173;
 
-  /* Mode: switched by data-mode on the page wrapper (audio is the default). */
-  --mode: var(--coral);
-  --mode-ink: var(--plum);
+  /* Active-tab accent. One tone for every tab: data-mode no longer changes the hue. */
+  --mode: var(--accent-tone);
+  --mode-ink: var(--accent-ink);
 
-  --background: var(--plum);
-  --foreground: var(--cassette);
-  --card: var(--plum-surface);
-  --card-foreground: var(--cassette);
-  --popover: var(--plum-surface);
-  --popover-foreground: var(--cassette);
-  --primary: var(--mode);
-  --primary-foreground: var(--mode-ink);
-  --secondary: var(--plum-raised);
-  --secondary-foreground: var(--cassette);
-  --muted: var(--plum-raised);
-  --muted-foreground: color-mix(in oklab, var(--cassette) 68%, var(--plum-surface));
-  --accent: var(--plum-raised);
-  --accent-foreground: var(--cassette);
-  --success: var(--mint);
-  --destructive: var(--tomato);
-  --destructive-foreground: var(--plum);
-  --border: color-mix(in oklab, var(--cassette) 18%, var(--plum-surface));
-  --surface: var(--plum-surface);
-  --surface-border: color-mix(in oklab, var(--cassette) 26%, var(--plum-surface));
-  --input: color-mix(in oklab, var(--cassette) 55%, var(--plum-surface));
-  --ring: var(--sun);
-  --chart-1: var(--coral);
-  --chart-2: var(--violet);
-  --chart-3: var(--sun);
-  --chart-4: var(--mint);
-  --chart-5: var(--tomato);
+  --background: var(--canvas);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent-tone);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--raised);
+  --secondary-foreground: var(--text);
+  --muted: var(--raised);
+  --muted-foreground: color-mix(in oklab, var(--text) 68%, var(--surface));
+  --accent: var(--raised);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--canvas);
+  --border: color-mix(in oklab, var(--text) 16%, var(--surface));
+  --surface-border: color-mix(in oklab, var(--text) 24%, var(--surface));
+  --input: color-mix(in oklab, var(--text) 52%, var(--surface));
+  /* Lighter than the accent: shared buttons draw it at 50% opacity and it must still reach 3:1. */
+  --ring: color-mix(in oklab, var(--accent-tone) 55%, var(--text));
+  --chart-1: var(--accent-tone);
+  --chart-2: var(--tile-1);
+  --chart-3: var(--tile-2);
+  --chart-4: var(--tile-3);
+  --chart-5: var(--tile-4);
   --radius: 1rem;
-  --sidebar: var(--plum-surface);
-  --sidebar-foreground: var(--cassette);
-  --sidebar-primary: var(--mode);
-  --sidebar-primary-foreground: var(--mode-ink);
-  --sidebar-accent: var(--plum-raised);
-  --sidebar-accent-foreground: var(--cassette);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--accent-tone);
+  --sidebar-primary-foreground: var(--accent-ink);
+  --sidebar-accent: var(--raised);
+  --sidebar-accent-foreground: var(--text);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--sun);
-}
-
-[data-mode="audio"] {
-  --mode: var(--coral);
-  --mode-ink: var(--plum);
-}
-[data-mode="video"] {
-  --mode: var(--violet);
-  --mode-ink: var(--plum);
-}
-[data-mode="library"] {
-  --mode: var(--sun);
-  --mode-ink: var(--plum);
-}
-
-[data-mode] {
-  transition: --mode 0.35s ease, --mode-ink 0.35s ease;
+  --sidebar-ring: var(--ring);
 }
 
 @theme inline {
   --color-mode: var(--mode);
   --color-mode-ink: var(--mode-ink);
-  --color-plum: var(--plum);
-  --color-plum-surface: var(--plum-surface);
-  --color-plum-raised: var(--plum-raised);
-  --color-cassette: var(--cassette);
-  --color-coral: var(--coral);
-  --color-violet: var(--violet);
-  --color-sun: var(--sun);
-  --color-mint: var(--mint);
-  --color-tomato: var(--tomato);
+  --color-raised: var(--raised);
+  --color-tile-1: var(--tile-1);
+  --color-tile-2: var(--tile-2);
+  --color-tile-3: var(--tile-3);
+  --color-tile-4: var(--tile-4);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
@@ -156,34 +124,6 @@
   }
 }
 
-/* Page backdrop: static, tinted by the active mode (no blur, no animation). The rings live in one small
-   pseudo-element instead of a gradient over the whole page, so there is little to paint above the fold. */
-.backdrop {
-  background:
-    radial-gradient(60% 50% at 12% 0%, color-mix(in oklab, var(--mode) 22%, transparent), transparent),
-    radial-gradient(50% 45% at 100% 100%, color-mix(in oklab, var(--violet) 16%, transparent), transparent);
-}
-.backdrop::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  top: -180px;
-  right: -180px;
-  width: 520px;
-  height: 520px;
-  border-radius: 9999px;
-  background: repeating-radial-gradient(circle, transparent 0 22px, color-mix(in oklab, var(--cassette) 7%, transparent) 22px 24px);
-  mask-image: radial-gradient(circle, black 35%, transparent 70%);
-}
-
-/* Hard offset shadow in the mode color: the identity's recurring "sticker" cue. */
-.pop-shadow {
-  box-shadow: 4px 4px 0 var(--mode);
-}
-.pop-shadow-sm {
-  box-shadow: 3px 3px 0 var(--mode);
-}
-
 /* ---- Motion. Every animation here is finite, except .eq-bar (approved: only while a job runs). ---- */
 
 /* Tab indicator slides between the three equal segments. */
@@ -197,7 +137,7 @@
   to { background-position: -200% 0; }
 }
 .shimmer {
-  background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--cassette) 16%, transparent) 50%, transparent 70%);
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--text) 16%, transparent) 50%, transparent 70%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear 10;
 }
@@ -255,11 +195,11 @@
 
 /* Library covers and cards: lift on hover. */
 .lift {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 .lift:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--mode);
+  border-color: var(--mode);
 }
 
 /* Reduced motion: no looping, no travel; every animated state keeps a static equivalent. */

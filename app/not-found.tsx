@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="mt-2 text-muted-foreground">La página que buscas no existe o la cinta se acabó.</p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-mode px-6 font-bold text-mode-ink shadow-[3px_3px_0_var(--cassette)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-mode px-6 font-bold text-mode-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           Volver al inicio
         </Link>

@@ -249,7 +249,7 @@ export default function AudioDownloadForm({ backendStatus, onOpenLibrary }: Audi
                 aria-label="Ver información de la canción o video"
                 title="Ver información"
                 disabled={status === "info-loading" || isLoading}
-                className="absolute right-2 top-2 h-10 min-w-10 rounded-xl px-3 text-mode hover:bg-plum-raised hover:text-mode md:top-3"
+                className="absolute right-2 top-2 h-10 min-w-10 rounded-xl px-3 text-foreground hover:bg-raised hover:text-mode md:top-3"
               >
                 {status === "info-loading" ? (
                   <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" />
